@@ -5,7 +5,8 @@
  * y este plugin lo mete en la plantilla `index.html`. Al navegador no llega JavaScript.
  *
  * - build:   al cerrar el bundle del cliente escribe un HTML por ruta en `dist/`
- *            (`index.html`, `aviso-legal.html`, …, `404.html`) y falla si alguno lleva `<script>`.
+ *            (`index.html`, `aviso-legal.html`, …, `404.html`), falla si alguno lleva `<script>`
+ *            y lista en la consola cada HTML generado con su tamaño.
  * - dev:     responde a las navegaciones con la ruta renderizada al momento (404 si no existe).
  * - preview: imita a Cloudflare Pages: URL limpia → `.html`, y lo que no existe → `404.html`.
  */
@@ -13,6 +14,7 @@ import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import path from 'node:path'
+import { gzipSync } from 'node:zlib'
 import { runnerImport, type Plugin, type ResolvedConfig } from 'vite'
 
 /** Lo que devuelve `src/renderizar.tsx` para cada página. */
@@ -150,11 +152,18 @@ export function prerender(): Plugin[] {
           oxc: { jsx: { runtime: 'automatic' } },
         })
 
+        const informe: string[] = []
         for (const { archivo, pagina } of modulo.paginasEstaticas()) {
           const html = componerHtml(plantilla, pagina)
           if (/<script\b/i.test(html)) throw new Error(`${archivo} contiene <script>: la web no debe enviar JavaScript.`)
           await fs.writeFile(path.join(salida, archivo), html, 'utf8')
+          const kb = (bytes: number) => `${(bytes / 1000).toFixed(2)} kB`
+          const destino = path.relative(config.root, path.join(salida, archivo)).replaceAll('\\', '/')
+          informe.push(
+            `  ${destino.padEnd(24)} ${kb(Buffer.byteLength(html)).padStart(9)} │ gzip: ${kb(gzipSync(html).length).padStart(8)}`,
+          )
         }
+        config.logger.info(`\n✓ prerender: ${informe.length} páginas HTML sin JavaScript\n${informe.join('\n')}`)
       },
     },
   ]
