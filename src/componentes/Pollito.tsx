@@ -12,7 +12,8 @@ const SIZES = '(min-width: 64rem) 360px, (min-width: 40rem) 176px, 160px'
 
 export function Pollito() {
   return (
-    <picture className="block w-40 justify-self-end sm:w-44 lg:w-full lg:max-w-[360px]">
+    // Anchos en px (no en rem) para que coincidan con `sizes` y no crezcan con la letra al 200 %.
+    <picture className="block w-[160px] justify-self-end sm:w-[176px] lg:w-full lg:max-w-[360px]">
       <source type="image/avif" srcSet={conjunto('avif')} sizes={SIZES} />
       <source type="image/webp" srcSet={conjunto('webp')} sizes={SIZES} />
       <img

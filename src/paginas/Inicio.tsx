@@ -29,7 +29,7 @@ export function Inicio({ contenido }: { contenido: Contenido }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-8">
+            <div className="mt-8 @container">
               <Boton href="#contacto" flecha>
                 {portada.boton}
               </Boton>
