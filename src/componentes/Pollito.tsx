@@ -21,6 +21,8 @@ export function Pollito() {
         height={ALTO}
         alt=""
         decoding="async"
+        // En 360×740 y 1280×800 es el elemento LCP (medido con PerformanceObserver).
+        fetchPriority="high"
         className="pollito block h-auto w-full"
       />
     </picture>
