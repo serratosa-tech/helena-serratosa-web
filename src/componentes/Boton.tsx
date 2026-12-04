@@ -11,7 +11,7 @@ interface Props {
 
 /** Botón principal (es un enlace): azul marino con texto crema, radio de 14 px y 44 px de alto como mínimo. */
 export function Boton({ href, children, flecha = false, tamano = 'normal' }: Props) {
-  const relleno = tamano === 'compacto' ? 'px-4 py-2' : 'px-6 py-3'
+  const relleno = tamano === 'compacto' ? 'px-3.5 py-2 text-[0.9375rem]' : 'px-6 py-3'
   return (
     <a
       href={href}
