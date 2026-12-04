@@ -1,0 +1,25 @@
+# Dependencias y salida del build
+node_modules
+dist
+.vite
+
+# Registros
+*.log
+npm-debug.log*
+
+# Variables de entorno
+.env
+.env.*
+*.local
+
+# Contexto local de Claude Code (no se versiona)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Editor y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
