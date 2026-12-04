@@ -11,7 +11,7 @@ export function Cabecera({ contenido }: { contenido: Contenido }) {
   const { cabecera, secciones, nombre } = contenido
   return (
     <header className="border-b border-crema-2 bg-crema lg:sticky lg:top-0 lg:z-20">
-      <div className="contenedor flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
+      <div className="contenedor flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 lg:gap-x-8">
         <a href="/" aria-label={cabecera.etiquetaInicio} className="inline-flex min-h-11 items-center rounded-sm">
           <Logotipo nombre={nombre} />
         </a>

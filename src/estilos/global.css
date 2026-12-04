@@ -65,10 +65,12 @@
   --shadow-elevada: 0 2px 4px rgb(22 32 58 / 0.08), 0 12px 28px -12px rgb(22 32 58 / 0.35);
 
   /* Escala fluida en rem: respeta el tamaño de letra del navegador. */
-  --text-h1: clamp(2.125rem, 1.25rem + 3.6vw, 4rem);
+  /* Los mínimos en rem están pensados para la letra al 200 % en 320 px: la palabra más larga
+     de cada título («medida», «privacidad») tiene que caber en la columna. */
+  --text-h1: clamp(1.75rem, 1rem + 4.5vw, 4rem);
   --text-h1--line-height: 1.08;
   --text-h1--letter-spacing: -0.02em;
-  --text-h1-pagina: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --text-h1-pagina: clamp(1.3rem, 0.75rem + 5vw, 3rem);
   --text-h1-pagina--line-height: 1.12;
   --text-h1-pagina--letter-spacing: -0.015em;
   --text-h2: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
@@ -76,7 +78,7 @@
   --text-h2--letter-spacing: -0.015em;
   --text-entradilla: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
   --text-entradilla--line-height: 1.5;
-  --text-logotipo: 1.25rem;
+  --text-logotipo: clamp(1.125rem, 1.05rem + 0.4vw, 1.25rem);
   --text-logotipo--line-height: 1.2;
 }
 
