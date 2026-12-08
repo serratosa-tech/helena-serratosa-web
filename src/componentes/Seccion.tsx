@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { IdSeccion } from '../contenido/tipos.ts'
+import { Bloque, type TonoBloque } from './Bloque.tsx'
 
 interface Props {
   id: IdSeccion
@@ -7,16 +8,24 @@ interface Props {
   children?: ReactNode
 }
 
+/** Reparto de bloques: se alternan claros y oscuros, a sangre y en tarjeta gigante. */
+const REPARTO: Record<IdSeccion, { tono: TonoBloque; tarjeta: boolean }> = {
+  servicios: { tono: 'crema', tarjeta: false },
+  proyectos: { tono: 'crema-2', tarjeta: true },
+  'como-trabajo': { tono: 'azul-marino', tarjeta: true },
+  'sobre-mi': { tono: 'crema', tarjeta: false },
+  // En tarjeta sobre crema para que no se funda con el pie, que también es azul marino.
+  contacto: { tono: 'azul-marino', tarjeta: true },
+}
+
 /** Sección de la página de inicio con su H2. El id es el destino de las anclas de la cabecera. */
 export function Seccion({ id, titulo, children }: Props) {
   return (
-    <section id={id} aria-labelledby={`titulo-${id}`} className="border-t border-crema-2 lg:scroll-mt-20">
-      <div className="contenedor py-16 lg:py-24">
-        <h2 id={`titulo-${id}`} className="text-h2 font-medium">
-          {titulo}
-        </h2>
-        {children}
-      </div>
-    </section>
+    <Bloque id={id} etiquetadoPor={`titulo-${id}`} {...REPARTO[id]}>
+      <h2 id={`titulo-${id}`} className="text-h2 font-medium">
+        {titulo}
+      </h2>
+      {children}
+    </Bloque>
   )
 }
