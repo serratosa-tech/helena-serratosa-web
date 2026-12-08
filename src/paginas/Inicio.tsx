@@ -29,8 +29,9 @@ export function Inicio({ contenido }: { contenido: Contenido }) {
             </div>
           </div>
           {/* Móvil: botón y pollito en la misma fila, centrados en vertical; si no caben (letra al
-              200 %), el pollito baja. Desde sm la fila se disuelve y el pollito va a la derecha. */}
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:contents">
+              200 %), el pollito baja. Desde sm la fila se disuelve y el pollito va a la derecha.
+              `fila-accion` acerca el botón a la lista (ver global.css). */}
+          <div className="fila-accion flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:contents">
             <div className="sm:self-start">
               <Boton href="#contacto" flecha>
                 {portada.boton}
@@ -40,8 +41,9 @@ export function Inicio({ contenido }: { contenido: Contenido }) {
           </div>
         </div>
       </section>
-      {/* La franja inferior separa la tarjeta de Contacto del pie, que también es azul marino. */}
-      <div className="pb-1 sm:pb-2 lg:pb-3">
+      {/* Separación constante entre bloques (24 px; 40 px desde lg), también antes del primero y
+          después del último: así la tarjeta de Contacto no se funde con el pie azul marino. */}
+      <div className="flex flex-col gap-6 py-6 lg:gap-10 lg:py-10">
         {ESQUELETO.map((id) => (
           <Seccion key={id} id={id} titulo={secciones[id].titulo} />
         ))}
