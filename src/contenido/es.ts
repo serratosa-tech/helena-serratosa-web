@@ -23,7 +23,8 @@ export const es: Contenido = {
       descripcion:
         'Desarrolladora de apps web a medida para pymes: sistemas de reservas, paneles de gestión y webs rápidas. Desde Olot (Girona), en remoto.',
     },
-    titulo: 'Apps web a medida para pymes',
+    antetitulo: 'Desarrolladora full stack · Olot',
+    titulo: { antes: 'Apps web a medida para', destacado: 'pymes' },
     servicios: ['Reservas', 'Paneles de gestión', 'Webs rápidas'],
     boton: 'Hablemos',
   },
