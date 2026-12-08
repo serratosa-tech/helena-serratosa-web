@@ -28,9 +28,9 @@ export function Inicio({ contenido }: { contenido: Contenido }) {
               </ul>
             </div>
           </div>
-          {/* Móvil: botón y pollito en la misma fila, alineados por abajo; si no caben (letra al
+          {/* Móvil: botón y pollito en la misma fila, centrados en vertical; si no caben (letra al
               200 %), el pollito baja. Desde sm la fila se disuelve y el pollito va a la derecha. */}
-          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 sm:contents">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:contents">
             <div className="sm:self-start">
               <Boton href="#contacto" flecha>
                 {portada.boton}
