@@ -48,7 +48,7 @@ describe('renderizar', () => {
     const h1 = cuerpo.match(/<h1[^>]*>(.*?)<\/h1>/s)?.[1] ?? ''
     expect(h1.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '')).toBe('Apps web a medida para pymes')
     expect(h1).toMatch(/<svg[^>]*aria-hidden="true"/)
-    expect(cuerpo).toContain('Desarrolladora full stack · Olot')
+    expect(cuerpo).toContain('Desarrolladora full stack · En remoto')
     for (const s of ['Reservas', 'Paneles de gestión', 'Webs rápidas', 'Hablemos']) expect(cuerpo).toContain(s)
     for (const id of ['inicio', 'servicios', 'proyectos', 'como-trabajo', 'sobre-mi', 'contacto']) {
       expect(cuerpo).toContain(`id="${id}"`)
