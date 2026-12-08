@@ -224,6 +224,25 @@
     mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 80%, transparent 100%);
   }
 
+  /* Fila del botón y el pollito en la portada móvil. El pollito es más alto que el botón y los
+     dos van centrados, así que sin corregir quedaría un hueco grande entre la lista y el botón.
+     La fila sube lo justo para que el botón quede a 32 px de la lista: 32 px, menos la separación
+     de la rejilla (1,25 rem), más media altura del botón (1,55 rem), menos media altura del
+     pollito (402/360/2 = 0,5583 de su ancho). Lo que sube el pollito es la franja vacía de arriba
+     de la foto, así que no pisa el texto.
+     Solo se aplica si la columna mide 17 rem o más (el mismo umbral que la flecha del botón): con
+     la letra al 200 % el pollito baja debajo del botón y nada cambia. */
+  .fila-accion {
+    --pollito: clamp(110px, 33vw, 130px);
+  }
+  @media (width < 40rem) {
+    @container (min-width: 17rem) {
+      .fila-accion {
+        margin-top: calc(32px + 0.3rem - var(--pollito) * 0.5583);
+      }
+    }
+  }
+
   /* Palabra destacada del H1, en coñac y con un trazo a mano debajo. Es un bloque en línea de una
      sola palabra: el trazo viaja con ella si cambia de línea y mide siempre lo mismo que ella, así
      que no puede desbordar. Va en em, por debajo de las descendentes de la p y la y. */
