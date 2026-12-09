@@ -1,6 +1,7 @@
 import { Boton } from '../componentes/Boton.tsx'
 import { Pollito } from '../componentes/Pollito.tsx'
 import type { ReactNode } from 'react'
+import { Proyectos } from '../componentes/Proyectos.tsx'
 import { Seccion } from '../componentes/Seccion.tsx'
 import { Servicios } from '../componentes/Servicios.tsx'
 import { Trazo } from '../componentes/Trazo.tsx'
@@ -13,6 +14,7 @@ export function Inicio({ contenido }: { contenido: Contenido }) {
   const { portada, secciones } = contenido
   const cuerpo: Partial<Record<IdSeccion, ReactNode>> = {
     servicios: <Servicios servicios={contenido.servicios} />,
+    proyectos: <Proyectos textos={contenido.proyectos} />,
   }
   return (
     <>
