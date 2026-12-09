@@ -60,6 +60,9 @@
 
   --radius-boton: 14px;
   --radius-tarjeta: 22px;
+  /* Tarjetas gigantes (bloques de sección con margen alrededor). */
+  --radius-bloque: 32px;
+  --radius-bloque-grande: 40px;
 
   --shadow-suave: 0 1px 2px rgb(22 32 58 / 0.06), 0 6px 18px -10px rgb(22 32 58 / 0.25);
   --shadow-elevada: 0 2px 4px rgb(22 32 58 / 0.08), 0 12px 28px -12px rgb(22 32 58 / 0.35);
@@ -67,13 +70,16 @@
   /* Escala fluida en rem: respeta el tamaño de letra del navegador. */
   /* Los mínimos en rem están pensados para la letra al 200 % en 320 px: la palabra más larga
      de cada título («medida», «privacidad») tiene que caber en la columna. */
-  --text-h1: clamp(1.75rem, 1rem + 4.5vw, 4rem);
-  --text-h1--line-height: 1.08;
-  --text-h1--letter-spacing: -0.02em;
+  /* H1 de la portada, gigante: unos 37 px a 320 px y 92 px desde 1240 px. */
+  --text-h1: clamp(2rem, 1.1rem + 6vw, 5.75rem);
+  --text-h1--line-height: 1.02;
+  --text-h1--letter-spacing: -0.03em;
   --text-h1-pagina: clamp(1.3rem, 0.75rem + 5vw, 3rem);
   --text-h1-pagina--line-height: 1.12;
   --text-h1-pagina--letter-spacing: -0.015em;
-  --text-h2: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  /* Mínimo de 1,5 rem: «Proyectos» y «Contacto» tienen que caber dentro de una tarjeta gigante
+     a 320 px con la letra al 200 % (a tamaño normal el mínimo no llega a aplicarse). */
+  --text-h2: clamp(1.5rem, 1.3rem + 1.8vw, 2.5rem);
   --text-h2--line-height: 1.15;
   --text-h2--letter-spacing: -0.015em;
   --text-entradilla: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
@@ -83,6 +89,9 @@
   --text-logotipo: clamp(1.0625rem, 0.95rem + 0.55vw, 1.25rem);
   --text-logotipo--line-height: 1.2;
 }
+
+/* Pantallas bajas (móvil en horizontal). En px: no depende del tamaño de letra del navegador. */
+@custom-variant bajo (@media (max-height: 480px));
 
 @utility contenedor {
   width: 100%;
@@ -97,20 +106,70 @@
   }
 }
 
-/* Enlace de texto: subrayado fino que se marca al pasar o enfocar. */
+/* Enlace de texto: subrayado de 2 px en el color de acento que crece de izquierda a derecha al
+   pasar o enfocar (igual en los dos casos). */
 @utility enlace-subrayado {
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-  text-decoration-color: transparent;
-  transition: text-decoration-color 150ms ease;
+  background: linear-gradient(var(--acento), var(--acento)) no-repeat 0 calc(100% - 0.45em) / 0 2px;
+  transition: background-size 200ms ease;
   &:hover,
   &:focus-visible {
-    text-decoration-color: currentColor;
+    background-size: 100% 2px;
+  }
+}
+
+/* ── Preparadas para las fases 2 y 3 (Tailwind solo las emite cuando se usan) ──
+   `numero-contorno`: cifra enorme de contorno (01-04), decorativa: va con aria-hidden.
+   `bento`: rejilla de tarjetas; una columna en móvil y seis desde md, con tramos `col-span-*`. */
+@utility numero-contorno {
+  font-size: clamp(4rem, 2.5rem + 7vw, 8rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--acento);
+}
+@utility bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  @variant md {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+/* Lista en línea separada por puntos. Cada elemento lleva su punto como ::before dentro de su
+   propio relleno izquierdo, y la lista se desplaza ese mismo relleno hacia la izquierda: el punto
+   del elemento que abre una línea queda fuera del envoltorio (que debe llevar `overflow-x: clip`)
+   y no se ve. Así ninguna línea empieza con un punto, salte por donde salte. */
+@utility lista-puntos {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -1.25em;
+  & > li {
+    position: relative;
+    padding-left: 1.25em;
+  }
+  & > li::before {
+    content: '';
+    position: absolute;
+    left: calc(0.625em - 3px);
+    top: calc(0.75em - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--acento);
   }
 }
 
 @layer base {
+  /* Acento según el fondo: coñac sobre claro y coñac claro dentro de un bloque azul marino. */
+  :root {
+    --acento: var(--color-conac);
+  }
+  .bloque-oscuro {
+    --acento: var(--color-conac-claro);
+  }
   html {
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
@@ -132,11 +191,8 @@
     text-wrap: pretty;
   }
   :focus-visible {
-    outline: 2px solid var(--color-conac);
+    outline: 2px solid var(--acento);
     outline-offset: 3px;
-  }
-  .bloque-oscuro :focus-visible {
-    outline-color: var(--color-conac-claro);
   }
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -153,11 +209,68 @@
   }
 }
 
+@keyframes aparecer {
+  from {
+    opacity: 0.6;
+    transform: translateY(24px);
+  }
+}
+
 /* Pollito de la portada: el fondo de la foto (casi crema-2) se funde con el de la sección
    mediante una máscara radial, sin recuadro visible y conservando la sombra de las patas. */
 @layer components {
   .pollito {
     -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 80%, transparent 100%);
     mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 80%, transparent 100%);
+  }
+
+  /* Fila del botón y el pollito en la portada móvil. El pollito es más alto que el botón y los
+     dos van centrados, así que sin corregir quedaría un hueco grande entre la lista y el botón.
+     La fila sube lo justo para que el botón quede a 32 px de la lista: 32 px, menos la separación
+     de la rejilla (1,25 rem), más media altura del botón (1,55 rem), menos media altura del
+     pollito (402/360/2 = 0,5583 de su ancho). Lo que sube el pollito es la franja vacía de arriba
+     de la foto, así que no pisa el texto.
+     Solo se aplica si la columna mide 17 rem o más (el mismo umbral que la flecha del botón): con
+     la letra al 200 % el pollito baja debajo del botón y nada cambia. */
+  .fila-accion {
+    --pollito: clamp(110px, 33vw, 130px);
+  }
+  @media (width < 40rem) {
+    @container (min-width: 17rem) {
+      .fila-accion {
+        margin-top: calc(32px + 0.3rem - var(--pollito) * 0.5583);
+      }
+    }
+  }
+
+  /* Palabra destacada del H1, en coñac y con un trazo a mano debajo. Es un bloque en línea de una
+     sola palabra: el trazo viaja con ella si cambia de línea y mide siempre lo mismo que ella, así
+     que no puede desbordar. Va en em, por debajo de las descendentes de la p y la y. */
+  .trazo {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    color: var(--color-conac);
+  }
+  /* Aparición suave al hacer scroll, solo con CSS. El contenido nunca está oculto: parte de una
+     opacidad de 0,6 y sube 24 px. Sin soporte o con movimiento reducido, se ve tal cual.
+     No se usa en la portada ni en el H1. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .aparece {
+        animation: aparecer linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 20%;
+      }
+    }
+  }
+
+  .trazo > svg {
+    position: absolute;
+    left: 0;
+    top: 1.07em;
+    width: 100%;
+    height: 0.22em;
+    fill: currentColor;
   }
 }

@@ -35,7 +35,10 @@ export interface Contenido {
   secciones: Record<IdSeccion, { titulo: string }>
   portada: {
     meta: Metadatos
-    titulo: string
+    /** Línea corta en coñac encima del H1. */
+    antetitulo: string
+    /** H1 en dos partes: `destacado` es la última palabra, en coñac y con el trazo a mano debajo. */
+    titulo: { antes: string; destacado: string }
     servicios: string[]
     boton: string
   }
