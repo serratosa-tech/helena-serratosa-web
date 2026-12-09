@@ -23,7 +23,7 @@ export function Inicio({ contenido }: { contenido: Contenido }) {
         <div className="contenedor @container grid grid-cols-1 gap-y-5 py-7 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-10 sm:gap-y-8 sm:py-14 sm:bajo:gap-y-4 sm:bajo:py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,30%)] lg:py-20">
           <div className="sm:self-end">
             <p className="text-[0.9375rem] font-medium text-conac">{portada.antetitulo}</p>
-            <h1 id="titulo-portada" className="mt-2 pb-[0.3em] text-h1 font-medium bajo:text-[2.75rem]">
+            <h1 id="titulo-portada" className="mt-2 pb-[0.35em] text-h1 font-medium bajo:text-[2.75rem]">
               {portada.titulo.antes} <Trazo>{portada.titulo.destacado}</Trazo>
             </h1>
             {/* El recorte esconde el punto del servicio que abre cada línea (ver `lista-puntos`). */}
