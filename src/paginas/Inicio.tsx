@@ -1,14 +1,19 @@
 import { Boton } from '../componentes/Boton.tsx'
 import { Pollito } from '../componentes/Pollito.tsx'
+import type { ReactNode } from 'react'
 import { Seccion } from '../componentes/Seccion.tsx'
+import { Servicios } from '../componentes/Servicios.tsx'
 import { Trazo } from '../componentes/Trazo.tsx'
 import type { Contenido, IdSeccion } from '../contenido/tipos.ts'
 
-/** Secciones que se completan en las fases siguientes (de momento, solo su H2). */
-const ESQUELETO: IdSeccion[] = ['servicios', 'proyectos', 'como-trabajo', 'sobre-mi', 'contacto']
+/** Secciones de la página, en orden. Las que aún no tienen contenido solo muestran su H2. */
+const SECCIONES: IdSeccion[] = ['servicios', 'proyectos', 'como-trabajo', 'sobre-mi', 'contacto']
 
 export function Inicio({ contenido }: { contenido: Contenido }) {
   const { portada, secciones } = contenido
+  const cuerpo: Partial<Record<IdSeccion, ReactNode>> = {
+    servicios: <Servicios servicios={contenido.servicios} />,
+  }
   return (
     <>
       <section id="inicio" aria-labelledby="titulo-portada" className="bg-crema-2 lg:scroll-mt-20">
@@ -44,8 +49,10 @@ export function Inicio({ contenido }: { contenido: Contenido }) {
       {/* Separación constante entre bloques (24 px; 40 px desde lg), también antes del primero y
           después del último: así la tarjeta de Contacto no se funde con el pie azul marino. */}
       <div className="flex flex-col gap-6 py-6 lg:gap-10 lg:py-10">
-        {ESQUELETO.map((id) => (
-          <Seccion key={id} id={id} titulo={secciones[id].titulo} entradilla={secciones[id].entradilla} />
+        {SECCIONES.map((id) => (
+          <Seccion key={id} id={id} titulo={secciones[id].titulo} entradilla={secciones[id].entradilla}>
+            {cuerpo[id]}
+          </Seccion>
         ))}
       </div>
     </>

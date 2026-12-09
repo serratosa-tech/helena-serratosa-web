@@ -82,6 +82,13 @@
   --text-h2: clamp(1.5rem, 1.3rem + 1.8vw, 2.5rem);
   --text-h2--line-height: 1.15;
   --text-h2--letter-spacing: -0.015em;
+  /* Títulos de tarjeta. Los mínimos dejan que «reservas» quepa en una tarjeta a 320 px con la
+     letra al 200 %. `h3-grande` es el de la tarjeta grande de Servicios. */
+  --text-h3: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-h3--line-height: 1.25;
+  --text-h3-grande: clamp(1.25rem, 0.95rem + 1.6vw, 2.25rem);
+  --text-h3-grande--line-height: 1.1;
+  --text-h3-grande--letter-spacing: -0.015em;
   --text-entradilla: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
   --text-entradilla--line-height: 1.5;
   /* A 320 px el logotipo y «Hablemos» tienen que caber en una línea con holgura (unos 20 px),
