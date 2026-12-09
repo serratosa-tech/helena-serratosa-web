@@ -56,6 +56,45 @@ describe('renderizar', () => {
     expect(cuerpo).toContain('alt=""')
   })
 
+  it('la portada lleva los tres servicios y los tres proyectos', () => {
+    const { cuerpo } = renderizarUrl('/')
+    for (const s of ['Sistemas de reservas', 'Paneles de gestión', 'Webs rápidas']) {
+      expect(cuerpo).toMatch(new RegExp(`<h3[^>]*>${s}</h3>`))
+    }
+    for (const p of ['Basalto', 'Lumbra Pilates', 'Obaga']) expect(cuerpo).toMatch(new RegExp(`<h3[^>]*>${p}</h3>`))
+    expect(cuerpo).toContain('Lo que puedo construir para tu negocio')
+    expect(cuerpo).toContain('En desarrollo')
+  })
+
+  it('los enlaces externos se abren en otra pestaña de forma segura y lo anuncian', () => {
+    const { cuerpo } = renderizarUrl('/')
+    const externos = [...cuerpo.matchAll(/<a [^>]*target="_blank"[^>]*>.*?<\/a>/gs)].map((m) => m[0])
+    expect(externos).toHaveLength(3)
+    for (const enlace of externos) {
+      expect(enlace).toContain('rel="noopener noreferrer"')
+      expect(enlace).toContain('(se abre en otra pestaña)')
+    }
+    // Basalto no enlaza a su código (repositorio privado) y Obaga no tiene enlaces.
+    expect(cuerpo).not.toContain('github.com/serratosa-tech/basalto')
+    expect(cuerpo.match(/href="https:\/\/github\.com[^"]*"/g)).toEqual([
+      'href="https://github.com/serratosa-tech/lumbra-pilates"',
+    ])
+    const obaga = cuerpo.slice(cuerpo.indexOf('>Obaga</h3>'))
+    expect(obaga.slice(0, obaga.indexOf('</li></ul>'))).not.toContain('<a ')
+  })
+
+  it('las capturas de proyectos cargan en diferido, con tamaño y texto alternativo', () => {
+    const { cuerpo } = renderizarUrl('/')
+    const capturas = [...cuerpo.matchAll(/<img [^>]*src="\/img\/proyectos\/[^>]*>/g)].map((m) => m[0])
+    expect(capturas).toHaveLength(4)
+    for (const img of capturas) {
+      expect(img).toContain('loading="lazy"')
+      expect(img).toMatch(/width="\d+"/)
+      expect(img).toMatch(/height="\d+"/)
+      expect(img).toMatch(/alt="[^"]{20,}"/)
+    }
+  })
+
   it('una ruta desconocida devuelve la 404', () => {
     const pagina = renderizarUrl('/no-existe')
     expect(pagina.estado).toBe(404)
