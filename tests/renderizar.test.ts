@@ -66,6 +66,9 @@ describe('renderizar', () => {
     for (const p of ['Reservas 24/7', 'Avisos automáticos', 'Lista de espera']) expect(cuerpo).toContain(`>${p}</li>`)
     expect(cuerpo).toContain('>Estudio de pilates</p>')
     expect(cuerpo).toContain('En desarrollo')
+    // Obaga: logotipo de texto y lema en catalán, marcado con su idioma; ya no hay contorno.
+    expect(cuerpo).toContain('<p lang="ca" class="mt-1 text-[0.9375rem] text-conac-claro">Cases rurals a la Garrotxa</p>')
+    expect(cuerpo).not.toContain('numero-contorno')
   })
 
   it('los enlaces externos se abren en otra pestaña de forma segura y lo anuncian', () => {

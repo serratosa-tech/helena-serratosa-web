@@ -62,16 +62,22 @@ function Capturas({ proyecto }: { proyecto: Proyecto & { capturas: NonNullable<P
 }
 
 /**
- * Proyecto sin capturas (en desarrollo): panel azul marino con el nombre enorme en contorno de
- * coñac claro (`numero-contorno`). Es decorativo: el nombre real está en el H3. El tamaño va en
- * unidades del contenedor y en px para que la palabra quepa siempre, también con la letra al 200 %.
+ * Proyecto sin capturas (en desarrollo): panel azul marino con el nombre como un logotipo de texto
+ * (Poppins 500, en crema) y el lema debajo en coñac claro, centrados. El nombre lleva `aria-hidden`
+ * porque repite el H3; el lema sí se lee (con su idioma). Sin `overflow` recortado: si el texto no
+ * cabe en la proporción (letra al 200 %), el panel crece en vez de cortarlo.
  */
-function PanelNombre({ nombre }: { nombre: string }) {
+function PanelNombre({ nombre, lema }: { nombre: string; lema?: Proyecto['lema'] }) {
   return (
-    <div className="bloque-oscuro @container flex aspect-[16/11] items-center justify-center overflow-clip rounded-[16px] bg-azul-marino md:col-span-7 lg:aspect-[2/1]">
-      <span aria-hidden="true" className="numero-contorno text-[clamp(48px,24cqi,160px)]!">
+    <div className="bloque-oscuro flex aspect-[16/11] flex-col items-center justify-center rounded-[16px] bg-azul-marino p-6 text-center md:col-span-7 lg:aspect-[2/1]">
+      <span aria-hidden="true" className="text-[clamp(1.75rem,1.3rem+1.8vw,2.75rem)] leading-tight font-medium tracking-[-0.02em] text-crema">
         {nombre}
       </span>
+      {lema && (
+        <p lang={lema.idioma} className="mt-1 text-[0.9375rem] text-conac-claro">
+          {lema.texto}
+        </p>
+      )}
     </div>
   )
 }
@@ -112,7 +118,7 @@ function TarjetaProyecto({ proyecto, textos }: { proyecto: Proyecto; textos: Tex
     <li
       className={`grid grid-cols-1 content-start gap-5 rounded-tarjeta bg-crema p-[12px] shadow-suave md:col-span-6 md:grid-cols-12 md:items-center md:gap-8 ${capturas ? 'lg:col-span-3 lg:grid-cols-1 lg:grid-rows-[auto_1fr] lg:items-stretch lg:gap-5' : ''} ${elevacion}`}
     >
-      {capturas ? <Capturas proyecto={{ ...proyecto, capturas }} /> : <PanelNombre nombre={proyecto.nombre} />}
+      {capturas ? <Capturas proyecto={{ ...proyecto, capturas }} /> : <PanelNombre nombre={proyecto.nombre} lema={proyecto.lema} />}
       <div
         className={`flex flex-col px-[8px] pb-[8px] md:col-span-5 md:p-0 md:pr-4 ${capturas ? 'lg:col-span-full lg:px-[12px] lg:pb-[12px]' : ''}`}
       >

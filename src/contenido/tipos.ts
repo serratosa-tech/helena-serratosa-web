@@ -44,6 +44,8 @@ export interface Proyecto {
   codigo?: string
   /** Texto alternativo de cada captura; sin capturas, la tarjeta muestra un panel tipográfico. */
   capturas?: { escritorio: string; movil: string }
+  /** Panel tipográfico (sin capturas): lema bajo el nombre y su idioma si no es el de la página. */
+  lema?: { texto: string; idioma?: string }
   enDesarrollo?: boolean
 }
 

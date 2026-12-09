@@ -83,6 +83,8 @@ export const es: Contenido = {
         descripcion:
           'Web de marca con reserva directa, portal del huésped con check-in online y backoffice con calendario, tarifas por temporada y sincronización con Booking y Airbnb.',
         tecnologias: ['React', 'TypeScript', 'Supabase'],
+        // En catalán: es el lema de la marca. `idioma` lo marca con lang="ca" para los lectores de pantalla.
+        lema: { texto: 'Cases rurals a la Garrotxa', idioma: 'ca' },
         enDesarrollo: true,
       },
     ],
