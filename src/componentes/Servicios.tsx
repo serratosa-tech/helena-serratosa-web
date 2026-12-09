@@ -13,6 +13,7 @@ const ICONOS: Record<IconoServicio, LucideIcon> = {
  * - móvil: las tres apiladas;
  * - md: la grande a lo ancho, con el icono a la izquierda, y las otras dos a medias debajo;
  * - lg: la grande ocupa 4 columnas y 2 filas, y las otras dos se apilan a su derecha.
+ * La grande lleva además una lista corta (`puntos`) en columna, con viñetas.
  * Relleno lateral en px en móvil: con la letra al 200 % no se come la columna.
  */
 export function Servicios({ servicios }: { servicios: Servicio[] }) {
@@ -42,6 +43,21 @@ export function Servicios({ servicios }: { servicios: Servicio[] }) {
                 {servicio.titulo}
               </h3>
               <p className={`mt-2 ${grande ? 'max-w-[36rem] text-entradilla lg:mt-4' : ''}`}>{servicio.texto}</p>
+              {servicio.puntos && (
+                // En columna, con una viñeta de 6 px en `--acento` (coñac claro sobre azul marino).
+                // Sangría en px (14 px) y texto a 0,9375 rem: con la letra al 200 % en 320 px,
+                // «automáticos» (194 px) cabe en la columna (216 px) sin cortarse.
+                <ul className="mt-4 flex flex-col gap-y-1 text-[0.9375rem] font-medium lg:mt-8 lg:gap-y-2">
+                  {servicio.puntos.map((punto) => (
+                    <li
+                      key={punto}
+                      className="relative pl-[14px] before:absolute before:top-[calc(0.8em-3px)] before:left-0 before:size-[6px] before:rounded-full before:bg-(--acento)"
+                    >
+                      {punto}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </li>
         )

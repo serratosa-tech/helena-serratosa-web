@@ -26,6 +26,7 @@ export const es: Contenido = {
       titulo: 'Sistemas de reservas',
       texto:
         'Tus clientes reservan solos, a cualquier hora, y tú lo ves todo en un panel: plazas, horarios y avisos.',
+      puntos: ['Reservas 24/7', 'Avisos automáticos', 'Lista de espera'],
     },
     {
       icono: 'paneles',

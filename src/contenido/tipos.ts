@@ -28,6 +28,8 @@ export interface Servicio {
   icono: IconoServicio
   titulo: string
   texto: string
+  /** Lista corta opcional (solo la usa la tarjeta grande). */
+  puntos?: string[]
 }
 
 export interface Proyecto {
