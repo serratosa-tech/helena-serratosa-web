@@ -11,11 +11,79 @@ export const es: Contenido = {
     hablemos: 'Hablemos',
   },
   secciones: {
-    servicios: { titulo: 'Servicios' },
-    proyectos: { titulo: 'Proyectos' },
+    servicios: { titulo: 'Servicios', entradilla: 'Lo que puedo construir para tu negocio' },
+    proyectos: {
+      titulo: 'Proyectos',
+      entradilla: 'Negocios ficticios, apps reales: con base de datos, usuarios y publicadas.',
+    },
     'como-trabajo': { titulo: 'Cómo trabajo' },
     'sobre-mi': { titulo: 'Sobre mí' },
     contacto: { titulo: 'Contacto' },
+  },
+  servicios: [
+    {
+      icono: 'reservas',
+      titulo: 'Sistemas de reservas',
+      texto:
+        'Tus clientes reservan solos, a cualquier hora, y tú lo ves todo en un panel: plazas, horarios y avisos.',
+    },
+    {
+      icono: 'paneles',
+      titulo: 'Paneles de gestión',
+      texto: 'Clientes, pedidos o presupuestos en un solo sitio, con acceso por usuario y los datos protegidos.',
+    },
+    {
+      icono: 'webs',
+      titulo: 'Webs rápidas',
+      texto: 'Webs que cargan al instante en el móvil, accesibles y preparadas para aparecer en Google.',
+    },
+  ],
+  proyectos: {
+    etiquetaPropio: 'Proyecto propio · negocio ficticio',
+    enDesarrollo: 'En desarrollo',
+    etiquetaTecnologias: 'Tecnologías',
+    verWeb: 'Ver web',
+    codigo: 'Código',
+    de: 'de',
+    nuevaPestana: '(se abre en otra pestaña)',
+    lista: [
+      {
+        id: 'basalto',
+        nombre: 'Basalto',
+        subtitulo: 'Estudio de interiorismo y reformas',
+        descripcion:
+          'Software de gestión con presupuestos por partidas, PDF de marca y portal privado del cliente con firma en el móvil y avance de obra.',
+        tecnologias: ['React', 'TypeScript', 'Supabase', 'PDF'],
+        web: 'https://basalto-estudio.pages.dev',
+        capturas: {
+          escritorio:
+            'Portada de Basalto en un ordenador: comparador del antes y el después de una cocina reformada en Ruzafa.',
+          movil: 'Portada de Basalto en un móvil, con el mismo comparador de la cocina antes y después de la reforma.',
+        },
+      },
+      {
+        id: 'lumbra',
+        nombre: 'Lumbra Pilates',
+        descripcion: 'Reservas de clases con plazas y panel del estudio, con los datos protegidos por usuario.',
+        tecnologias: ['React', 'Supabase (Auth y RLS)', 'Cloudflare Pages', 'PageSpeed 100'],
+        web: 'https://lumbra-pilates.pages.dev',
+        codigo: 'https://github.com/serratosa-tech/lumbra-pilates',
+        capturas: {
+          escritorio:
+            'Portada de Lumbra Pilates en un ordenador: «Muévete despacio. Hazte fuerte.», botón de reservar clase y tarjeta con la próxima clase y sus plazas libres.',
+          movil: 'Portada de Lumbra Pilates en un móvil, con el titular y los botones de reservar clase y ver horario.',
+        },
+      },
+      {
+        id: 'obaga',
+        nombre: 'Obaga',
+        subtitulo: 'Reserva directa para alquiler vacacional',
+        descripcion:
+          'Web de marca con reserva directa, portal del huésped con check-in online y backoffice con calendario, tarifas por temporada y sincronización con Booking y Airbnb.',
+        tecnologias: ['React', 'TypeScript', 'Supabase'],
+        enDesarrollo: true,
+      },
+    ],
   },
   portada: {
     meta: {

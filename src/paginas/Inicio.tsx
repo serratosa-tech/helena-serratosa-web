@@ -45,7 +45,7 @@ export function Inicio({ contenido }: { contenido: Contenido }) {
           después del último: así la tarjeta de Contacto no se funde con el pie azul marino. */}
       <div className="flex flex-col gap-6 py-6 lg:gap-10 lg:py-10">
         {ESQUELETO.map((id) => (
-          <Seccion key={id} id={id} titulo={secciones[id].titulo} />
+          <Seccion key={id} id={id} titulo={secciones[id].titulo} entradilla={secciones[id].entradilla} />
         ))}
       </div>
     </>
