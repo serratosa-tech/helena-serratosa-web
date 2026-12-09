@@ -1,14 +1,21 @@
 import { Boton } from '../componentes/Boton.tsx'
 import { Pollito } from '../componentes/Pollito.tsx'
+import type { ReactNode } from 'react'
+import { Proyectos } from '../componentes/Proyectos.tsx'
 import { Seccion } from '../componentes/Seccion.tsx'
+import { Servicios } from '../componentes/Servicios.tsx'
 import { Trazo } from '../componentes/Trazo.tsx'
 import type { Contenido, IdSeccion } from '../contenido/tipos.ts'
 
-/** Secciones que se completan en las fases siguientes (de momento, solo su H2). */
-const ESQUELETO: IdSeccion[] = ['servicios', 'proyectos', 'como-trabajo', 'sobre-mi', 'contacto']
+/** Secciones de la página, en orden. Las que aún no tienen contenido solo muestran su H2. */
+const SECCIONES: IdSeccion[] = ['servicios', 'proyectos', 'como-trabajo', 'sobre-mi', 'contacto']
 
 export function Inicio({ contenido }: { contenido: Contenido }) {
   const { portada, secciones } = contenido
+  const cuerpo: Partial<Record<IdSeccion, ReactNode>> = {
+    servicios: <Servicios servicios={contenido.servicios} />,
+    proyectos: <Proyectos textos={contenido.proyectos} />,
+  }
   return (
     <>
       <section id="inicio" aria-labelledby="titulo-portada" className="bg-crema-2 lg:scroll-mt-20">
@@ -16,7 +23,7 @@ export function Inicio({ contenido }: { contenido: Contenido }) {
         <div className="contenedor @container grid grid-cols-1 gap-y-5 py-7 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-10 sm:gap-y-8 sm:py-14 sm:bajo:gap-y-4 sm:bajo:py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,30%)] lg:py-20">
           <div className="sm:self-end">
             <p className="text-[0.9375rem] font-medium text-conac">{portada.antetitulo}</p>
-            <h1 id="titulo-portada" className="mt-2 pb-[0.3em] text-h1 font-medium bajo:text-[2.75rem]">
+            <h1 id="titulo-portada" className="mt-2 pb-[0.35em] text-h1 font-medium bajo:text-[2.75rem]">
               {portada.titulo.antes} <Trazo>{portada.titulo.destacado}</Trazo>
             </h1>
             {/* El recorte esconde el punto del servicio que abre cada línea (ver `lista-puntos`). */}
@@ -44,8 +51,10 @@ export function Inicio({ contenido }: { contenido: Contenido }) {
       {/* Separación constante entre bloques (24 px; 40 px desde lg), también antes del primero y
           después del último: así la tarjeta de Contacto no se funde con el pie azul marino. */}
       <div className="flex flex-col gap-6 py-6 lg:gap-10 lg:py-10">
-        {ESQUELETO.map((id) => (
-          <Seccion key={id} id={id} titulo={secciones[id].titulo} />
+        {SECCIONES.map((id) => (
+          <Seccion key={id} id={id} titulo={secciones[id].titulo} entradilla={secciones[id].entradilla}>
+            {cuerpo[id]}
+          </Seccion>
         ))}
       </div>
     </>

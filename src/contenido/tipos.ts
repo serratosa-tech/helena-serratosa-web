@@ -21,6 +21,34 @@ export interface PaginaLegal {
   pendiente: string
 }
 
+/** Clave del icono de un servicio: el componente la traduce a un icono de lucide. */
+export type IconoServicio = 'reservas' | 'paneles' | 'webs'
+
+export interface Servicio {
+  icono: IconoServicio
+  titulo: string
+  texto: string
+  /** Lista corta opcional (solo la usa la tarjeta grande). */
+  puntos?: string[]
+}
+
+export interface Proyecto {
+  /** Prefijo de los archivos de `public/img/proyectos/` y de los ids del HTML. */
+  id: string
+  nombre: string
+  /** Línea corta bajo el nombre (opcional). */
+  subtitulo?: string
+  descripcion: string
+  tecnologias: string[]
+  web?: string
+  codigo?: string
+  /** Texto alternativo de cada captura; sin capturas, la tarjeta muestra un panel tipográfico. */
+  capturas?: { escritorio: string; movil: string }
+  /** Panel tipográfico (sin capturas): lema bajo el nombre y su idioma si no es el de la página. */
+  lema?: { texto: string; idioma?: string }
+  enDesarrollo?: boolean
+}
+
 export interface Contenido {
   idioma: Idioma
   nombre: { pila: string; apellido: string; completo: string }
@@ -32,7 +60,21 @@ export interface Contenido {
     anclas: IdSeccion[]
     hablemos: string
   }
-  secciones: Record<IdSeccion, { titulo: string }>
+  /** `entradilla`: frase opcional bajo el H2. */
+  secciones: Record<IdSeccion, { titulo: string; entradilla?: string }>
+  servicios: Servicio[]
+  proyectos: {
+    /** Etiqueta discreta encima del nombre de cada proyecto. */
+    etiquetaPropio: string
+    enDesarrollo: string
+    etiquetaTecnologias: string
+    verWeb: string
+    codigo: string
+    /** Preposición entre el texto del enlace y el nombre del proyecto, solo para lectores de pantalla. */
+    de: string
+    nuevaPestana: string
+    lista: Proyecto[]
+  }
   portada: {
     meta: Metadatos
     /** Línea corta en coñac encima del H1. */
