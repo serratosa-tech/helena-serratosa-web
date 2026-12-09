@@ -110,11 +110,11 @@ function TarjetaProyecto({ proyecto, textos }: { proyecto: Proyecto; textos: Tex
     : ''
   return (
     <li
-      className={`grid grid-cols-1 content-start gap-5 rounded-tarjeta bg-crema p-[12px] shadow-suave md:col-span-6 md:grid-cols-12 md:items-center md:gap-8 ${capturas ? 'lg:col-span-3 lg:grid-cols-1 lg:items-start lg:gap-5' : ''} ${elevacion}`}
+      className={`grid grid-cols-1 content-start gap-5 rounded-tarjeta bg-crema p-[12px] shadow-suave md:col-span-6 md:grid-cols-12 md:items-center md:gap-8 ${capturas ? 'lg:col-span-3 lg:grid-cols-1 lg:grid-rows-[auto_1fr] lg:items-stretch lg:gap-5' : ''} ${elevacion}`}
     >
       {capturas ? <Capturas proyecto={{ ...proyecto, capturas }} /> : <PanelNombre nombre={proyecto.nombre} />}
       <div
-        className={`px-[8px] pb-[8px] md:col-span-5 md:p-0 md:pr-4 ${capturas ? 'lg:col-span-full lg:px-[12px] lg:pb-[12px]' : ''}`}
+        className={`flex flex-col px-[8px] pb-[8px] md:col-span-5 md:p-0 md:pr-4 ${capturas ? 'lg:col-span-full lg:px-[12px] lg:pb-[12px]' : ''}`}
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="text-sm font-medium text-conac">{textos.etiquetaPropio}</p>
@@ -134,8 +134,10 @@ function TarjetaProyecto({ proyecto, textos }: { proyecto: Proyecto; textos: Tex
             </li>
           ))}
         </ul>
+        {/* `mt-auto`: desde lg, las tarjetas de una misma fila miden lo mismo y los enlaces quedan
+            alineados al final aunque las etiquetas ocupen distinto. */}
         {interactiva && (
-          <p className="mt-3 flex flex-wrap gap-x-6">
+          <p className="mt-auto flex flex-wrap gap-x-6 pt-3">
             {proyecto.web && (
               <Enlace href={proyecto.web} texto={textos.verWeb} Icono={ArrowUpRight} proyecto={proyecto.nombre} textos={textos} />
             )}

@@ -65,6 +65,7 @@ export const es: Contenido = {
       {
         id: 'lumbra',
         nombre: 'Lumbra Pilates',
+        subtitulo: 'Estudio de pilates',
         descripcion: 'Reservas de clases con plazas y panel del estudio, con los datos protegidos por usuario.',
         tecnologias: ['React', 'Supabase (Auth y RLS)', 'Cloudflare Pages', 'PageSpeed 100'],
         web: 'https://lumbra-pilates.pages.dev',

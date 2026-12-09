@@ -64,6 +64,7 @@ describe('renderizar', () => {
     for (const p of ['Basalto', 'Lumbra Pilates', 'Obaga']) expect(cuerpo).toMatch(new RegExp(`<h3[^>]*>${p}</h3>`))
     expect(cuerpo).toContain('Lo que puedo construir para tu negocio')
     for (const p of ['Reservas 24/7', 'Avisos automáticos', 'Lista de espera']) expect(cuerpo).toContain(`>${p}</li>`)
+    expect(cuerpo).toContain('>Estudio de pilates</p>')
     expect(cuerpo).toContain('En desarrollo')
   })
 
