@@ -67,7 +67,7 @@ describe('renderizar', () => {
     expect(cuerpo).toContain('>Estudio de pilates</p>')
     expect(cuerpo).toContain('En desarrollo')
     // Obaga: logotipo de texto y lema en catalán, marcado con su idioma; ya no hay contorno.
-    expect(cuerpo).toContain('<p lang="ca" class="mt-1 text-[0.9375rem] text-conac-claro">Cases rurals a la Garrotxa</p>')
+    expect(cuerpo).toMatch(/<p lang="ca" [^>]*text-conac-claro[^>]*>Cases rurals a la Garrotxa<\/p>/)
     expect(cuerpo).not.toContain('numero-contorno')
   })
 

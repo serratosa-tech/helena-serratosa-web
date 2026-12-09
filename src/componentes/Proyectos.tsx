@@ -69,12 +69,14 @@ function Capturas({ proyecto }: { proyecto: Proyecto & { capturas: NonNullable<P
  */
 function PanelNombre({ nombre, lema }: { nombre: string; lema?: Proyecto['lema'] }) {
   return (
-    <div className="bloque-oscuro flex aspect-[16/11] flex-col items-center justify-center rounded-[16px] bg-azul-marino p-6 text-center md:col-span-7 lg:aspect-[2/1]">
-      <span aria-hidden="true" className="text-[clamp(1.75rem,1.3rem+1.8vw,2.75rem)] leading-tight font-medium tracking-[-0.02em] text-crema">
+    // `@container`: el nombre y el lema crecen con el ancho del panel (cqi). El nombre llega como
+    // máximo a 64 px (con un panel de unos 580 px); los mínimos en rem crecen con la letra del navegador.
+    <div className="bloque-oscuro @container flex aspect-[16/11] flex-col items-center justify-center rounded-[16px] bg-azul-marino p-6 text-center md:col-span-7 lg:aspect-[2/1]">
+      <span aria-hidden="true" className="text-[clamp(1.75rem,11cqi,64px)] leading-tight font-medium tracking-[-0.02em] text-crema">
         {nombre}
       </span>
       {lema && (
-        <p lang={lema.idioma} className="mt-1 text-[0.9375rem] text-conac-claro">
+        <p lang={lema.idioma} className="mt-[0.4em] text-[clamp(0.9375rem,3cqi,1.375rem)] text-conac-claro">
           {lema.texto}
         </p>
       )}
