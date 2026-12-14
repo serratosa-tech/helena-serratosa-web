@@ -53,7 +53,6 @@ export const es: Contenido = {
     },
   ],
   proyectos: {
-    etiquetaPropio: 'Proyecto propio · negocio ficticio',
     enDesarrollo: 'En desarrollo',
     etiquetaTecnologias: 'Tecnologías',
     verWeb: 'Ver web',

@@ -103,15 +103,12 @@ function TarjetaProyecto({ proyecto, textos, comun }: { proyecto: Proyecto; text
       <div
         className={`flex flex-col px-[8px] pb-[8px] md:col-span-5 md:p-0 md:pr-4 ${capturas ? 'lg:col-span-full lg:px-[12px] lg:pb-[12px]' : ''}`}
       >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="text-sm font-medium text-conac">{textos.etiquetaPropio}</p>
-          {proyecto.enDesarrollo && (
-            <p className="rounded-full border border-conac px-2.5 py-0.5 text-sm font-medium text-conac">
-              {textos.enDesarrollo}
-            </p>
-          )}
-        </div>
-        <h3 className="mt-2 text-h3 font-medium">{proyecto.nombre}</h3>
+        {proyecto.enDesarrollo && (
+          <p className="mb-2 self-start rounded-full border border-conac px-2.5 py-0.5 text-sm font-medium text-conac">
+            {textos.enDesarrollo}
+          </p>
+        )}
+        <h3 className="text-h3 font-medium">{proyecto.nombre}</h3>
         {proyecto.subtitulo && <p className="text-[0.9375rem]">{proyecto.subtitulo}</p>}
         <p className="mt-3">{proyecto.descripcion}</p>
         <ul aria-label={textos.etiquetaTecnologias} className="mt-4 flex flex-wrap gap-2">

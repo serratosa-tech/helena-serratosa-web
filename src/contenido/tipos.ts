@@ -81,8 +81,6 @@ export interface Contenido {
   secciones: Record<IdSeccion, { titulo: string; entradilla?: string }>
   servicios: Servicio[]
   proyectos: {
-    /** Etiqueta discreta encima del nombre de cada proyecto. */
-    etiquetaPropio: string
     enDesarrollo: string
     etiquetaTecnologias: string
     verWeb: string
