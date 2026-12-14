@@ -385,7 +385,7 @@ export const es: Contenido = {
             {
               tipo: 'parrafo',
               texto: [
-                'Los dos pueden tratar datos fuera del Espacio Económico Europeo, sobre todo en Estados Unidos. Esas transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU., al que ambos están adheridos, y en las cláusulas contractuales tipo aprobadas por la Comisión Europea.',
+                'Los dos pueden tratar datos fuera del Espacio Económico Europeo, sobre todo en Estados Unidos. Esas transferencias se amparan en el Marco de Privacidad de Datos UE‑EE. UU., al que ambos están adheridos, y en las cláusulas contractuales tipo aprobadas por la Comisión Europea.',
               ],
             },
           ],

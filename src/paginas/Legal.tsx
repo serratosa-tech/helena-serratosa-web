@@ -11,9 +11,19 @@ function Enlace({ enlace, comun }: { enlace: EnlaceEnTexto; comun: Comun }) {
   const clase =
     'font-medium underline decoration-(--acento) decoration-1 underline-offset-[0.22em] [overflow-wrap:anywhere] hover:decoration-2 focus-visible:decoration-2'
   if (!enlace.externo) {
+    // El correo puede partirse tras la arroba (con la letra al 200 % no cabe entero en 320 px).
+    const arroba = enlace.url.startsWith('mailto:') ? enlace.texto.indexOf('@') : -1
     return (
       <a href={enlace.url} className={clase}>
-        {enlace.texto}
+        {arroba === -1 ? (
+          enlace.texto
+        ) : (
+          <>
+            {enlace.texto.slice(0, arroba + 1)}
+            <wbr />
+            {enlace.texto.slice(arroba + 1)}
+          </>
+        )}
       </a>
     )
   }
@@ -75,7 +85,9 @@ function Bloque({ bloque, comun }: { bloque: BloqueLegal; comun: Comun }) {
 export function Legal({ pagina, comun }: { pagina: PaginaLegal; comun: Comun }) {
   return (
     <div className="contenedor py-12 lg:py-20">
-      <article className="max-w-[42rem] leading-[1.65]">
+      {/* Con la letra al 200 % en 320 px, palabras como «precontractuales» no caben en la columna:
+          se parten en vez de desbordar. A tamaño normal no cambia nada (solo actúa si no caben). */}
+      <article className="max-w-[42rem] leading-[1.65] [overflow-wrap:break-word]">
         <h1 className="text-h1-pagina font-medium">{pagina.titulo}</h1>
         <p className="mt-3 text-sm">{pagina.actualizado}</p>
         {pagina.introduccion && (
