@@ -27,10 +27,13 @@ describe('renderizar', () => {
       comprobarPagina(componer(pagina))
     })
 
-    it('tiene el estado correcto y noindex solo en la 404', () => {
+    it('tiene el estado correcto y noindex en todo menos la portada', () => {
       const es404 = archivo === '404.html'
       expect(pagina.estado).toBe(es404 ? 404 : 200)
-      expect(pagina.cabeza.includes('noindex')).toBe(es404)
+      const robots = pagina.cabeza.match(/<meta name="robots" content="([^"]*)"/)?.[1]
+      expect(robots).toBe(
+        archivo === 'index.html' ? undefined : es404 ? 'noindex' : 'noindex, follow',
+      )
     })
 
     it('enlaza el favicon y precarga solo la Poppins 500', () => {

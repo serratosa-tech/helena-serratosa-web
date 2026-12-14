@@ -6,7 +6,8 @@
  *
  * - build:   al cerrar el bundle del cliente escribe un HTML por ruta en `dist/`
  *            (`index.html`, `aviso-legal.html`, …, `404.html`), falla si alguno lleva `<script>`
- *            y lista en la consola cada HTML generado con su tamaño.
+ *            (salvo el JSON-LD de la portada, que no se ejecuta) y lista en la consola cada HTML
+ *            generado con su tamaño.
  * - dev:     responde a las navegaciones con la ruta renderizada al momento (404 si no existe).
  * - preview: imita a Cloudflare Pages: URL limpia → `.html`, y lo que no existe → `404.html`.
  */
@@ -43,6 +44,16 @@ function componerHtml(plantilla: string, pagina: PaginaRenderizada): string {
     throw new Error('La plantilla conserva marcadores sin sustituir.')
   }
   return resultado
+}
+
+/**
+ * El único `<script>` permitido es el JSON-LD de la portada (`type="application/ld+json"`): un
+ * bloque de datos que el navegador no ejecuta. Cualquier otro rompe el build.
+ */
+function scriptsPermitidos(archivo: string, html: string): boolean {
+  const scripts = html.match(/<script\b[^>]*>/gi) ?? []
+  if (scripts.length === 0) return true
+  return archivo === 'index.html' && scripts.length === 1 && scripts[0] === '<script type="application/ld+json">'
 }
 
 function rutaDeLaPeticion(req: IncomingMessage & { originalUrl?: string }): string {
@@ -155,7 +166,9 @@ export function prerender(): Plugin[] {
         const informe: string[] = []
         for (const { archivo, pagina } of modulo.paginasEstaticas()) {
           const html = componerHtml(plantilla, pagina)
-          if (/<script\b/i.test(html)) throw new Error(`${archivo} contiene <script>: la web no debe enviar JavaScript.`)
+          if (!scriptsPermitidos(archivo, html)) {
+            throw new Error(`${archivo} contiene <script>: la web no debe enviar JavaScript.`)
+          }
           await fs.writeFile(path.join(salida, archivo), html, 'utf8')
           const kb = (bytes: number) => `${(bytes / 1000).toFixed(2)} kB`
           const destino = path.relative(config.root, path.join(salida, archivo)).replaceAll('\\', '/')

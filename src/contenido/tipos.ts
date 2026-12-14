@@ -145,6 +145,21 @@ export interface Contenido {
     servicios: string[]
     boton: string
   }
+  /** Datos para buscadores y redes (Open Graph, JSON-LD y manifest). */
+  seo: {
+    nombreSitio: string
+    /** Nombre corto del manifest. */
+    nombreCorto: string
+    /** Puesto en el JSON-LD (`jobTitle`). */
+    puesto: string
+    /** Texto alternativo de la imagen para compartir. */
+    altImagen: string
+    /** Datos de la persona en el JSON-LD. */
+    localidad: string
+    region: string
+    pais: string
+    idiomas: string[]
+  }
   legales: {
     avisoLegal: PaginaLegal
     privacidad: PaginaLegal

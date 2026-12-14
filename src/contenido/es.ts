@@ -162,12 +162,22 @@ export const es: Contenido = {
     meta: {
       titulo: 'Helena Serratosa · Apps web a medida para pymes',
       descripcion:
-        'Desarrolladora de apps web a medida para pymes: sistemas de reservas, paneles de gestión y webs rápidas. Desde Olot (Girona), en remoto.',
+        'Desarrolladora full stack en remoto: sistemas de reservas, paneles de gestión y webs rápidas para pymes, con React, TypeScript y Supabase.',
     },
     antetitulo: 'Desarrolladora full stack · En remoto',
     titulo: { antes: 'Apps web a medida para', destacado: 'pymes' },
     servicios: ['Reservas', 'Paneles de gestión', 'Webs rápidas'],
     boton: 'Hablemos',
+  },
+  seo: {
+    nombreSitio: 'Helena Serratosa',
+    nombreCorto: 'Helena S.',
+    puesto: 'Desarrolladora full stack',
+    altImagen: 'Helena Serratosa. Apps web a medida para pymes, junto a un pollito azul marino con gafas que trabaja con un portátil.',
+    localidad: 'Olot',
+    region: 'Girona',
+    pais: 'ES',
+    idiomas: ['es', 'ca'],
   },
   legales: {
     avisoLegal: {

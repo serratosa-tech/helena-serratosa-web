@@ -11,6 +11,7 @@ import { Inicio } from './paginas/Inicio.tsx'
 import { Legal } from './paginas/Legal.tsx'
 import { NoEncontrada } from './paginas/NoEncontrada.tsx'
 import { paginaNoEncontrada, rutas, type IdPagina } from './rutas.ts'
+import { COLOR_TEMA, IMAGEN_COMPARTIR, SITIO_URL } from './sitio.ts'
 
 export interface PaginaRenderizada {
   idioma: string
@@ -23,6 +24,9 @@ const contenido = es
 /** Año del pie: se fija al generar el HTML, así que se actualiza con cada despliegue. */
 const anio = new Date().getFullYear()
 
+/** URL absoluta a partir de una ruta de la web. */
+const absoluta = (ruta: string) => (ruta === '/' ? `${SITIO_URL}/` : `${SITIO_URL}${ruta}`)
+
 function escapar(texto: string): string {
   return texto
     .replaceAll('&', '&amp;')
@@ -31,41 +35,138 @@ function escapar(texto: string): string {
     .replaceAll('>', '&gt;')
 }
 
-function cabeza(meta: Metadatos, indexable: boolean): string {
+const metaPropiedad = (propiedad: string, valor: string | number) =>
+  `<meta property="${propiedad}" content="${escapar(String(valor))}" />`
+
+/**
+ * Datos estructurados de la portada (Person y WebSite). Es el único `<script>` de la web: un
+ * bloque de datos que el navegador no ejecuta y que `script-src 'none'` no bloquea. El `<` se
+ * escapa para que ningún texto pueda cerrar la etiqueta.
+ */
+export function jsonLd(): string {
+  const { nombre, seo, contacto } = contenido
+  const persona = `${SITIO_URL}/#helena`
+  const datos = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Person',
+        '@id': persona,
+        name: nombre.completo,
+        jobTitle: seo.puesto,
+        url: absoluta('/'),
+        image: absoluta('/img/helena-800.webp'),
+        sameAs: contacto.enlaces.map((e) => e.url),
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: seo.localidad,
+          addressRegion: seo.region,
+          addressCountry: seo.pais,
+        },
+        knowsLanguage: seo.idiomas,
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITIO_URL}/#web`,
+        name: seo.nombreSitio,
+        url: absoluta('/'),
+        inLanguage: contenido.idioma,
+        author: { '@id': persona },
+      },
+    ],
+  }
+  return `<script type="application/ld+json">${JSON.stringify(datos).replaceAll('<', '\\u003c')}</script>`
+}
+
+interface OpcionesCabeza {
+  /** Ruta de la página; sin ella (404) no hay canónica ni Open Graph. */
+  url?: string
+  /** Valor de `<meta name="robots">`; sin él, la página es indexable. */
+  robots?: string
+  datosEstructurados?: boolean
+}
+
+function cabeza(meta: Metadatos, { url, robots, datosEstructurados = false }: OpcionesCabeza): string {
+  const compartir =
+    url === undefined
+      ? []
+      : [
+          `<link rel="canonical" href="${absoluta(url)}" />`,
+          metaPropiedad('og:type', 'website'),
+          metaPropiedad('og:site_name', contenido.seo.nombreSitio),
+          metaPropiedad('og:locale', 'es_ES'),
+          metaPropiedad('og:title', meta.titulo),
+          metaPropiedad('og:description', meta.descripcion),
+          metaPropiedad('og:url', absoluta(url)),
+          metaPropiedad('og:image', absoluta(IMAGEN_COMPARTIR.ruta)),
+          metaPropiedad('og:image:width', IMAGEN_COMPARTIR.ancho),
+          metaPropiedad('og:image:height', IMAGEN_COMPARTIR.alto),
+          metaPropiedad('og:image:alt', contenido.seo.altImagen),
+          // X toma el título, la descripción y la imagen de og:.
+          '<meta name="twitter:card" content="summary_large_image" />',
+        ]
   return [
     `<title>${escapar(meta.titulo)}</title>`,
     `<meta name="description" content="${escapar(meta.descripcion)}" />`,
-    indexable ? null : '<meta name="robots" content="noindex" />',
+    robots ? `<meta name="robots" content="${robots}" />` : null,
+    ...compartir,
     // Solo se precarga la Poppins 500, la del H1 de la portada.
     '<link rel="preload" href="/fonts/poppins-500-latin.woff2" as="font" type="font/woff2" crossorigin />',
     '<link rel="icon" href="/favicon.ico" sizes="32x32" />',
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
+    '<link rel="manifest" href="/manifest.webmanifest" />',
+    `<meta name="theme-color" content="${COLOR_TEMA}" />`,
+    datosEstructurados ? jsonLd() : null,
   ]
     .filter((linea) => linea !== null)
     .join('\n    ')
 }
 
-function pagina(id: IdPagina): { meta: Metadatos; cuerpo: ReactElement; estado: number } {
+interface DefinicionPagina {
+  meta: Metadatos
+  cuerpo: ReactElement
+  estado: number
+  opciones: OpcionesCabeza
+}
+
+function pagina(id: IdPagina): DefinicionPagina {
   switch (id) {
     case 'inicio':
-      return { meta: contenido.portada.meta, cuerpo: <Inicio contenido={contenido} />, estado: 200 }
+      return {
+        meta: contenido.portada.meta,
+        cuerpo: <Inicio contenido={contenido} />,
+        estado: 200,
+        opciones: { url: '/', datosEstructurados: true },
+      }
     case 'avisoLegal':
     case 'privacidad':
     case 'cookies': {
       const legal = contenido.legales[id]
-      return { meta: legal.meta, cuerpo: <Legal pagina={legal} comun={contenido.comun} />, estado: 200 }
+      const url = rutas.find((r) => r.pagina === id)!.url
+      return {
+        meta: legal.meta,
+        cuerpo: <Legal pagina={legal} comun={contenido.comun} />,
+        estado: 200,
+        // Las legales no aparecen en buscadores, pero sus enlaces sí se siguen.
+        opciones: { url, robots: 'noindex, follow' },
+      }
     }
     case 'noEncontrada':
-      return { meta: contenido.noEncontrada.meta, cuerpo: <NoEncontrada contenido={contenido} />, estado: 404 }
+      return {
+        meta: contenido.noEncontrada.meta,
+        cuerpo: <NoEncontrada contenido={contenido} />,
+        estado: 404,
+        opciones: { robots: 'noindex' },
+      }
   }
 }
 
 function renderizar(id: IdPagina): PaginaRenderizada {
-  const { meta, cuerpo, estado } = pagina(id)
+  const { meta, cuerpo, estado, opciones } = pagina(id)
   return {
     idioma: contenido.idioma,
-    cabeza: cabeza(meta, estado === 200),
+    cabeza: cabeza(meta, opciones),
     cuerpo: renderToStaticMarkup(
       <Plantilla contenido={contenido} anio={anio}>
         {cuerpo}
