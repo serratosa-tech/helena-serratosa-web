@@ -1,9 +1,16 @@
 import type { Contenido } from './tipos.ts'
 
+/** Correo de contacto: única fuente (texto visible y `mailto:`). Cambiará al del dominio. */
+const CORREO = 'serratosah@gmail.com'
+
 export const es: Contenido = {
   idioma: 'es',
   nombre: { pila: 'Helena', apellido: 'Serratosa', completo: 'Helena Serratosa' },
   saltarAlContenido: 'Saltar al contenido',
+  comun: {
+    de: 'de',
+    nuevaPestana: '(se abre en otra pestaña)',
+  },
   cabecera: {
     etiquetaInicio: 'Helena Serratosa, ir a la portada',
     etiquetaNavegacion: 'Principal',
@@ -16,9 +23,15 @@ export const es: Contenido = {
       titulo: 'Proyectos',
       entradilla: 'Negocios ficticios, apps reales: con base de datos, usuarios y publicadas.',
     },
-    'como-trabajo': { titulo: 'Cómo trabajo' },
+    'como-trabajo': {
+      titulo: 'Cómo trabajo',
+      entradilla: 'Un proceso claro, de la primera conversación a la publicación.',
+    },
     'sobre-mi': { titulo: 'Sobre mí' },
-    contacto: { titulo: 'Contacto' },
+    contacto: {
+      titulo: 'Hablemos',
+      entradilla: 'Cuéntame qué necesita tu negocio y te respondo en menos de 24 horas laborables.',
+    },
   },
   servicios: [
     {
@@ -45,8 +58,6 @@ export const es: Contenido = {
     etiquetaTecnologias: 'Tecnologías',
     verWeb: 'Ver web',
     codigo: 'Código',
-    de: 'de',
-    nuevaPestana: '(se abre en otra pestaña)',
     lista: [
       {
         id: 'basalto',
@@ -88,6 +99,47 @@ export const es: Contenido = {
         enDesarrollo: true,
       },
     ],
+  },
+  comoTrabajo: {
+    pasos: [
+      {
+        titulo: 'Entiendo tu negocio',
+        texto:
+          'Antes de escribir código, hablamos: cómo trabajas hoy, qué te hace perder tiempo y qué necesitas que haga la app.',
+      },
+      {
+        titulo: 'Desarrollo con IA, supervisado por mí',
+        texto:
+          'Construyo con Claude Code a partir de planes que reviso uno a uno. La IA acelera el trabajo; las decisiones y la revisión del código son mías.',
+      },
+      {
+        titulo: 'Probado en móvil y escritorio',
+        texto:
+          'Cada entrega se prueba en varios tamaños de pantalla, con la letra ampliada y con accesibilidad AA, y se optimiza para que cargue rápido.',
+      },
+      {
+        titulo: 'Seguridad revisada por mí',
+        texto:
+          'Antes de publicar, compruebo quién puede ver y cambiar cada dato, con una segunda cuenta y sin sesión.',
+      },
+    ],
+    boton: 'Cuéntame tu proyecto',
+  },
+  sobreMi: {
+    parrafos: [
+      'Antes de escribir código pasé casi veinte años tratando con clientes cada día: primero coordinando el equipo de un salón y después al frente de mi propio negocio. Sé lo que es cuadrar una agenda, atender con prisa y que las cuentas salgan.',
+      'Hoy pongo esa experiencia al servicio de las pymes como desarrolladora full stack: construyo apps web con React, TypeScript y Supabase, uso la IA como herramienta y aplico el criterio de quien ha llevado un negocio.',
+    ],
+    datos: ['Olot (Girona)', 'En remoto', 'Español y catalán'],
+    altFoto: 'Retrato de Helena Serratosa',
+  },
+  contacto: {
+    correo: CORREO,
+    enlaces: [
+      { texto: 'LinkedIn', url: 'https://www.linkedin.com/in/helena-serratosa' },
+      { texto: 'GitHub', url: 'https://github.com/serratosa-tech' },
+    ],
+    cv: { texto: 'Descargar CV (PDF)', url: '/cv-helena-serratosa.pdf' },
   },
   portada: {
     meta: {

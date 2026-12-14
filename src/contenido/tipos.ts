@@ -49,10 +49,27 @@ export interface Proyecto {
   enDesarrollo?: boolean
 }
 
+export interface PasoTrabajo {
+  titulo: string
+  texto: string
+}
+
+export interface EnlaceContacto {
+  texto: string
+  url: string
+}
+
 export interface Contenido {
   idioma: Idioma
   nombre: { pila: string; apellido: string; completo: string }
   saltarAlContenido: string
+  /** Textos compartidos por varios componentes. */
+  comun: {
+    /** Preposición entre el texto de un enlace y su destino, solo para lectores de pantalla. */
+    de: string
+    /** Aviso para lectores de pantalla en los enlaces que se abren en otra pestaña. */
+    nuevaPestana: string
+  }
   cabecera: {
     etiquetaInicio: string
     etiquetaNavegacion: string
@@ -70,10 +87,25 @@ export interface Contenido {
     etiquetaTecnologias: string
     verWeb: string
     codigo: string
-    /** Preposición entre el texto del enlace y el nombre del proyecto, solo para lectores de pantalla. */
-    de: string
-    nuevaPestana: string
     lista: Proyecto[]
+  }
+  /** Pasos numerados de «Cómo trabajo» (01-04) y el botón final a Contacto. */
+  comoTrabajo: {
+    pasos: PasoTrabajo[]
+    boton: string
+  }
+  sobreMi: {
+    parrafos: string[]
+    /** Línea discreta bajo el texto, separada por puntos (`lista-puntos`). */
+    datos: string[]
+    altFoto: string
+  }
+  contacto: {
+    /** Correo visible y destino del `mailto:` (sale de la constante `CORREO` de cada idioma). */
+    correo: string
+    /** Enlaces externos (LinkedIn y GitHub); se abren en otra pestaña. */
+    enlaces: EnlaceContacto[]
+    cv: EnlaceContacto
   }
   portada: {
     meta: Metadatos

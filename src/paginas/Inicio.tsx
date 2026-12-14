@@ -1,20 +1,26 @@
 import { Boton } from '../componentes/Boton.tsx'
+import { ComoTrabajo } from '../componentes/ComoTrabajo.tsx'
+import { Contacto } from '../componentes/Contacto.tsx'
 import { Pollito } from '../componentes/Pollito.tsx'
 import type { ReactNode } from 'react'
 import { Proyectos } from '../componentes/Proyectos.tsx'
 import { Seccion } from '../componentes/Seccion.tsx'
 import { Servicios } from '../componentes/Servicios.tsx'
+import { SobreMi } from '../componentes/SobreMi.tsx'
 import { Trazo } from '../componentes/Trazo.tsx'
 import type { Contenido, IdSeccion } from '../contenido/tipos.ts'
 
-/** Secciones de la página, en orden. Las que aún no tienen contenido solo muestran su H2. */
+/** Secciones de la página, en orden. */
 const SECCIONES: IdSeccion[] = ['servicios', 'proyectos', 'como-trabajo', 'sobre-mi', 'contacto']
 
 export function Inicio({ contenido }: { contenido: Contenido }) {
   const { portada, secciones } = contenido
-  const cuerpo: Partial<Record<IdSeccion, ReactNode>> = {
+  const cuerpo: Record<IdSeccion, ReactNode> = {
     servicios: <Servicios servicios={contenido.servicios} />,
-    proyectos: <Proyectos textos={contenido.proyectos} />,
+    proyectos: <Proyectos textos={contenido.proyectos} comun={contenido.comun} />,
+    'como-trabajo': <ComoTrabajo textos={contenido.comoTrabajo} />,
+    'sobre-mi': <SobreMi textos={contenido.sobreMi} />,
+    contacto: <Contacto textos={contenido.contacto} comun={contenido.comun} />,
   }
   return (
     <>

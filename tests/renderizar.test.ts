@@ -68,21 +68,58 @@ describe('renderizar', () => {
     expect(cuerpo).toContain('En desarrollo')
     // Obaga: logotipo de texto y lema en catalán, marcado con su idioma; ya no hay contorno.
     expect(cuerpo).toMatch(/<p lang="ca" [^>]*text-conac-claro[^>]*>Cases rurals a la Garrotxa<\/p>/)
-    expect(cuerpo).not.toContain('numero-contorno')
+    const proyectos = cuerpo.slice(cuerpo.indexOf('id="proyectos"'), cuerpo.indexOf('id="como-trabajo"'))
+    expect(proyectos).not.toContain('numero-contorno')
+  })
+
+  it('Cómo trabajo: cuatro pasos numerados con cifras decorativas y el botón claro a Contacto', () => {
+    const { cuerpo } = renderizarUrl('/')
+    const seccion = cuerpo.slice(cuerpo.indexOf('id="como-trabajo"'), cuerpo.indexOf('id="sobre-mi"'))
+    expect(seccion).toContain('Un proceso claro, de la primera conversación a la publicación.')
+    expect(seccion).toContain('<ol')
+    const cifras = [...seccion.matchAll(/<span aria-hidden="true" class="numero-contorno[^"]*">(\d+)<\/span>/g)]
+    expect(cifras.map((m) => m[1])).toEqual(['01', '02', '03', '04'])
+    for (const t of ['Entiendo tu negocio', 'Desarrollo con IA, supervisado por mí', 'Probado en móvil y escritorio', 'Seguridad revisada por mí']) {
+      expect(seccion).toMatch(new RegExp(`<h3[^>]*>${t}</h3>`))
+    }
+    expect(seccion).toMatch(/<a href="#contacto" class="[^"]*bg-crema text-azul-marino[^"]*">Cuéntame tu proyecto/)
+  })
+
+  it('Sobre mí: retrato en diferido, con tamaño y texto alternativo, y la línea de datos', () => {
+    const { cuerpo } = renderizarUrl('/')
+    const img = cuerpo.match(/<img [^>]*src="\/img\/helena-400\.webp"[^>]*>/)?.[0] ?? ''
+    expect(img).toContain('alt="Retrato de Helena Serratosa"')
+    expect(img).toContain('loading="lazy"')
+    expect(img).toContain('width="400"')
+    expect(img).toContain('height="400"')
+    for (const d of ['Olot (Girona)', 'En remoto', 'Español y catalán']) expect(cuerpo).toContain(`<li>${d}</li>`)
+  })
+
+  it('Contacto: correo, CV para descargar y pollito decorativo', () => {
+    const { cuerpo } = renderizarUrl('/')
+    const seccion = cuerpo.slice(cuerpo.indexOf('id="contacto"'))
+    expect(seccion).toMatch(/<h2[^>]*>Hablemos<\/h2>/)
+    expect(seccion).toContain('href="mailto:serratosah@gmail.com"')
+    expect(seccion).toContain('serratosah@<wbr/>gmail.com')
+    expect(seccion).toMatch(/<a href="\/cv-helena-serratosa\.pdf" download="" [^>]*>Descargar CV \(PDF\)/)
+    expect(seccion).toMatch(/<img [^>]*src="\/img\/pollito-saludando-320\.webp"[^>]*alt=""[^>]*loading="lazy"/)
   })
 
   it('los enlaces externos se abren en otra pestaña de forma segura y lo anuncian', () => {
     const { cuerpo } = renderizarUrl('/')
     const externos = [...cuerpo.matchAll(/<a [^>]*target="_blank"[^>]*>.*?<\/a>/gs)].map((m) => m[0])
-    expect(externos).toHaveLength(3)
+    // Tres en Proyectos y dos en Contacto (LinkedIn y GitHub).
+    expect(externos).toHaveLength(5)
     for (const enlace of externos) {
       expect(enlace).toContain('rel="noopener noreferrer"')
       expect(enlace).toContain('(se abre en otra pestaña)')
     }
     // Basalto no enlaza a su código (repositorio privado) y Obaga no tiene enlaces.
     expect(cuerpo).not.toContain('github.com/serratosa-tech/basalto')
-    expect(cuerpo.match(/href="https:\/\/github\.com[^"]*"/g)).toEqual([
+    expect(cuerpo.match(/href="https:\/\/(github|www\.linkedin)\.com[^"]*"/g)).toEqual([
       'href="https://github.com/serratosa-tech/lumbra-pilates"',
+      'href="https://www.linkedin.com/in/helena-serratosa"',
+      'href="https://github.com/serratosa-tech"',
     ])
     const obaga = cuerpo.slice(cuerpo.indexOf('>Obaga</h3>'))
     expect(obaga.slice(0, obaga.indexOf('</li></ul>'))).not.toContain('<a ')
@@ -104,6 +141,7 @@ describe('renderizar', () => {
     const pagina = renderizarUrl('/no-existe')
     expect(pagina.estado).toBe(404)
     expect(pagina.cuerpo).toContain('Volver a la portada')
+    expect(pagina.cuerpo).toMatch(/<img [^>]*src="\/img\/pollito-saludando-320\.webp"[^>]*alt=""/)
   })
 
   it('no usa almacenamiento del navegador en el código fuente', () => {

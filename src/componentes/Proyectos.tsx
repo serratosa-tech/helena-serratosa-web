@@ -1,7 +1,9 @@
-import { ArrowUpRight, CodeXml, type LucideIcon } from 'lucide-react'
+import { CodeXml } from 'lucide-react'
 import type { Contenido, Proyecto } from '../contenido/tipos.ts'
+import { EnlaceExterno } from './EnlaceExterno.tsx'
 
 type TextosProyectos = Contenido['proyectos']
+type Comun = Contenido['comun']
 
 const base = (id: string, tipo: 'escritorio' | 'movil') => `/img/proyectos/${id}-${tipo}`
 const conjunto = (ruta: string, anchos: [number, number], formato: string) =>
@@ -84,32 +86,9 @@ function PanelNombre({ nombre, lema }: { nombre: string; lema?: Proyecto['lema']
   )
 }
 
-function Enlace({ href, texto, Icono, proyecto, textos }: {
-  href: string
-  texto: string
-  Icono: LucideIcon
-  proyecto: string
-  textos: TextosProyectos
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="enlace-subrayado inline-flex min-h-11 items-center gap-1.5 font-medium"
-    >
-      <Icono aria-hidden="true" strokeWidth={1.5} className="size-[1.15em] shrink-0 text-(--acento)" />
-      {texto}
-      <span className="sr-only">
-        {' '}
-        {textos.de} {proyecto} {textos.nuevaPestana}
-      </span>
-    </a>
-  )
-}
-
-function TarjetaProyecto({ proyecto, textos }: { proyecto: Proyecto; textos: TextosProyectos }) {
+function TarjetaProyecto({ proyecto, textos, comun }: { proyecto: Proyecto; textos: TextosProyectos; comun: Comun }) {
   const { capturas } = proyecto
+  const aviso = `${comun.de} ${proyecto.nombre} ${comun.nuevaPestana}`
   const interactiva = Boolean(proyecto.web || proyecto.codigo)
   // Las tarjetas con enlaces se elevan al pasar el ratón o al enfocar un enlace (el foco se ve
   // igual que el hover). Con movimiento reducido, solo cambia la sombra.
@@ -146,11 +125,9 @@ function TarjetaProyecto({ proyecto, textos }: { proyecto: Proyecto; textos: Tex
             alineados al final aunque las etiquetas ocupen distinto. */}
         {interactiva && (
           <p className="mt-auto flex flex-wrap gap-x-6 pt-3">
-            {proyecto.web && (
-              <Enlace href={proyecto.web} texto={textos.verWeb} Icono={ArrowUpRight} proyecto={proyecto.nombre} textos={textos} />
-            )}
+            {proyecto.web && <EnlaceExterno href={proyecto.web} texto={textos.verWeb} aviso={aviso} />}
             {proyecto.codigo && (
-              <Enlace href={proyecto.codigo} texto={textos.codigo} Icono={CodeXml} proyecto={proyecto.nombre} textos={textos} />
+              <EnlaceExterno href={proyecto.codigo} texto={textos.codigo} aviso={aviso} Icono={CodeXml} />
             )}
           </p>
         )}
@@ -164,11 +141,11 @@ function TarjetaProyecto({ proyecto, textos }: { proyecto: Proyecto; textos: Tex
  * lg, los que tienen capturas van de dos en dos (capturas arriba) y el que está en desarrollo, a lo
  * ancho y en horizontal.
  */
-export function Proyectos({ textos }: { textos: TextosProyectos }) {
+export function Proyectos({ textos, comun }: { textos: TextosProyectos; comun: Comun }) {
   return (
     <ul className="bento mt-8 lg:mt-10">
       {textos.lista.map((proyecto) => (
-        <TarjetaProyecto key={proyecto.id} proyecto={proyecto} textos={textos} />
+        <TarjetaProyecto key={proyecto.id} proyecto={proyecto} textos={textos} comun={comun} />
       ))}
     </ul>
   )
