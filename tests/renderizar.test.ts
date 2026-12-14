@@ -4,7 +4,9 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { paginasEstaticas, renderizarUrl } from '../src/renderizar.tsx'
+import { archivosSeo, paginasEstaticas, renderizarUrl } from '../src/renderizar.tsx'
+import { SITIO_URL } from '../src/sitio.ts'
+import { es } from '../src/contenido/es.ts'
 import { comprobarPagina } from './comprobaciones.ts'
 
 const plantilla = readFileSync(path.resolve(import.meta.dirname, '../index.html'), 'utf8')
@@ -138,6 +140,109 @@ describe('renderizar', () => {
       expect(img).toMatch(/height="\d+"/)
       expect(img).toMatch(/alt="[^"]{20,}"/)
     }
+  })
+
+  it('Proyectos ya no lleva la etiqueta de proyecto propio', () => {
+    expect(renderizarUrl('/').cuerpo).not.toContain('Proyecto propio')
+  })
+
+  describe('SEO', () => {
+    const portada = renderizarUrl('/').cabeza
+    const meta = (cabeza: string, propiedad: string) =>
+      cabeza.match(new RegExp(`<meta property="${propiedad}" content="([^"]*)"`))?.[1]
+
+    it('canónica y Open Graph en las cuatro rutas, nada de eso en la 404', () => {
+      const esperadas: [string, string][] = [
+        ['/', `${SITIO_URL}/`],
+        ['/aviso-legal', `${SITIO_URL}/aviso-legal`],
+        ['/privacidad', `${SITIO_URL}/privacidad`],
+        ['/cookies', `${SITIO_URL}/cookies`],
+      ]
+      for (const [url, canonica] of esperadas) {
+        const { cabeza } = renderizarUrl(url)
+        expect(cabeza).toContain(`<link rel="canonical" href="${canonica}" />`)
+        expect(meta(cabeza, 'og:url')).toBe(canonica)
+        expect(meta(cabeza, 'og:image')).toBe(`${SITIO_URL}/img/compartir.png`)
+        expect(meta(cabeza, 'og:image:width')).toBe('1200')
+        expect(meta(cabeza, 'og:image:height')).toBe('630')
+        expect(meta(cabeza, 'og:image:alt')).toBeTruthy()
+        expect(meta(cabeza, 'og:locale')).toBe('es_ES')
+        expect(cabeza).toContain('<meta name="twitter:card" content="summary_large_image" />')
+        expect(cabeza).toContain('<link rel="manifest" href="/manifest.webmanifest" />')
+      }
+      const noEncontrada = renderizarUrl('/no-existe').cabeza
+      expect(noEncontrada).not.toContain('rel="canonical"')
+      expect(noEncontrada).not.toContain('og:')
+    })
+
+    it('title y description de la portada', () => {
+      expect(portada).toContain('<title>Helena Serratosa · Apps web a medida para pymes</title>')
+      expect(portada).toContain(
+        'content="Desarrolladora full stack en remoto: sistemas de reservas, paneles de gestión y webs rápidas para pymes, con React, TypeScript y Supabase."',
+      )
+    })
+
+    it('JSON-LD solo en la portada, válido y con Person y WebSite', () => {
+      for (const url of ['/aviso-legal', '/privacidad', '/cookies', '/no-existe']) {
+        expect(renderizarUrl(url).cabeza).not.toContain('<script')
+      }
+      const bloques = [...portada.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+      expect(bloques).toHaveLength(1)
+      const datos = JSON.parse(bloques[0]?.[1] ?? '')
+      const persona = datos['@graph'].find((n: { '@type': string }) => n['@type'] === 'Person')
+      const web = datos['@graph'].find((n: { '@type': string }) => n['@type'] === 'WebSite')
+      expect(persona).toMatchObject({
+        name: 'Helena Serratosa',
+        jobTitle: 'Desarrolladora full stack',
+        url: `${SITIO_URL}/`,
+        image: `${SITIO_URL}/img/helena-800.webp`,
+        sameAs: es.contacto.enlaces.map((e) => e.url),
+        address: { '@type': 'PostalAddress', addressLocality: 'Olot', addressRegion: 'Girona', addressCountry: 'ES' },
+        knowsLanguage: ['es', 'ca'],
+      })
+      expect(web).toMatchObject({ url: `${SITIO_URL}/`, author: { '@id': persona['@id'] } })
+    })
+
+    it('robots.txt, sitemap.xml (solo la portada) y manifest', () => {
+      const archivos: Record<string, string> = {}
+      for (const a of archivosSeo()) archivos[a.archivo] = a.contenido
+      const leer = (nombre: string) => archivos[nombre] ?? ''
+      expect(leer('robots.txt')).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${SITIO_URL}/sitemap.xml\n`)
+      expect([...leer('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])).toEqual([`${SITIO_URL}/`])
+      const manifest = JSON.parse(leer('manifest.webmanifest'))
+      expect(manifest).toMatchObject({ theme_color: '#16203A', background_color: '#FAF6F0', lang: 'es' })
+      expect(manifest.icons).toEqual([{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }])
+    })
+  })
+
+  describe('páginas legales', () => {
+    it('cada una tiene su fecha, varios H2, el correo y ningún texto pendiente', () => {
+      for (const url of ['/aviso-legal', '/privacidad', '/cookies']) {
+        const { cuerpo } = renderizarUrl(url)
+        expect(cuerpo).toContain('Última actualización: diciembre de 2026')
+        expect((cuerpo.match(/<h2[\s>]/g) ?? []).length).toBeGreaterThanOrEqual(4)
+        expect(cuerpo).not.toContain('pendiente')
+        expect(cuerpo).toContain(`href="mailto:${es.contacto.correo}"`)
+      }
+    })
+
+    it('el aviso legal y la privacidad muestran los datos de la titular en una lista de datos', () => {
+      for (const url of ['/aviso-legal', '/privacidad']) {
+        const { cuerpo } = renderizarUrl(url)
+        expect(cuerpo).toContain('<dl')
+        for (const etiqueta of ['NIF', 'Domicilio', 'Correo', 'Actividad']) expect(cuerpo).toContain(`>${etiqueta}</dt>`)
+      }
+    })
+
+    it('la privacidad enlaza a la AEPD en otra pestaña y lo anuncia', () => {
+      const { cuerpo } = renderizarUrl('/privacidad')
+      expect(cuerpo).toMatch(
+        /<a href="https:\/\/www\.aepd\.es" target="_blank" rel="noopener noreferrer"[^>]*>www\.aepd\.es<span class="sr-only"> \(se abre en otra pestaña\)<\/span><\/a>/,
+      )
+      for (const p of ['Cloudflare', 'Google', 'Acceso', 'Rectificación', 'Supresión', 'Oposición', 'Limitación', 'Portabilidad']) {
+        expect(cuerpo).toContain(p)
+      }
+    })
   })
 
   it('una ruta desconocida devuelve la 404', () => {
