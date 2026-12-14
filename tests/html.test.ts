@@ -33,6 +33,10 @@ describe('dist/', () => {
     })
   })
 
+  it.runIf(existsSync(DIST))('incluye el CV en PDF que enlaza Contacto', () => {
+    expect(existsSync(path.join(DIST, 'cv-helena-serratosa.pdf'))).toBe(true)
+  })
+
   it.runIf(existsSync(DIST))('no contiene ningún archivo JavaScript', () => {
     expect(listar(DIST).filter((f) => /\.(m?js|cjs)$/i.test(f))).toEqual([])
   })
