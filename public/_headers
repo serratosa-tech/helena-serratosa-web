@@ -1,0 +1,38 @@
+# Cabeceras de Cloudflare Pages: https://developers.cloudflare.com/pages/configuration/headers/
+# Las reglas se aplican en orden; si varias coinciden, se suman y un mismo nombre se une con comas.
+# Por eso Cache-Control no va en /*: el HTML se queda con el de Pages (max-age=0, must-revalidate).
+
+# Para todo. CSP pensada para 0 KB de JavaScript: el único <script> es el JSON-LD, que no se ejecuta.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# El favicon SVG cambia de color con un <style> interno (modo oscuro). Firefox aplica la CSP de la
+# respuesta a las SVG usadas como imagen, así que este archivo lleva una propia que lo permite.
+/favicon.svg
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'
+
+# CSS con hash en el nombre: inmutable un año.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Sin hash en el nombre: una semana.
+/fonts/*
+  Cache-Control: public, max-age=604800
+
+/img/*
+  Cache-Control: public, max-age=604800
+
+# El CV se descarga desde la web, pero no debe salir como resultado suelto en Google.
+/cv-helena-serratosa.pdf
+  X-Robots-Tag: noindex
+
+# Vistas previas de ramas y de commits (feat-x.helenaserratosa.pages.dev, <hash>.helenaserratosa.pages.dev).
+# Nunca la producción (helenaserratosa.pages.dev): el marcador :version exige un subdominio.
+https://:version.helenaserratosa.pages.dev/*
+  X-Robots-Tag: noindex
