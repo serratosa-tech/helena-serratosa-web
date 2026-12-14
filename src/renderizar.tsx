@@ -11,7 +11,7 @@ import { Inicio } from './paginas/Inicio.tsx'
 import { Legal } from './paginas/Legal.tsx'
 import { NoEncontrada } from './paginas/NoEncontrada.tsx'
 import { paginaNoEncontrada, rutas, type IdPagina } from './rutas.ts'
-import { COLOR_TEMA, IMAGEN_COMPARTIR, SITIO_URL } from './sitio.ts'
+import { COLOR_FONDO, COLOR_TEMA, IMAGEN_COMPARTIR, SITIO_URL } from './sitio.ts'
 
 export interface PaginaRenderizada {
   idioma: string
@@ -180,6 +180,36 @@ function renderizar(id: IdPagina): PaginaRenderizada {
 export function renderizarUrl(url: string): PaginaRenderizada {
   const ruta = rutas.find((r) => r.url === url)
   return renderizar(ruta ? ruta.pagina : paginaNoEncontrada.pagina)
+}
+
+/**
+ * Archivos de texto para buscadores y navegadores, generados con `SITIO_URL` y los textos de
+ * `es.ts`. El sitemap solo lleva la portada: las legales son noindex.
+ */
+export function archivosSeo(): { archivo: string; contenido: string }[] {
+  const manifest = {
+    name: contenido.seo.nombreSitio,
+    short_name: contenido.seo.nombreCorto,
+    description: contenido.portada.meta.descripcion,
+    lang: contenido.idioma,
+    start_url: '/',
+    display: 'browser',
+    theme_color: COLOR_TEMA,
+    background_color: COLOR_FONDO,
+    icons: [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }],
+  }
+  return [
+    { archivo: 'robots.txt', contenido: `User-agent: *\nAllow: /\n\nSitemap: ${SITIO_URL}/sitemap.xml\n` },
+    {
+      archivo: 'sitemap.xml',
+      contenido:
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        `  <url><loc>${absoluta('/')}</loc></url>\n` +
+        '</urlset>\n',
+    },
+    { archivo: 'manifest.webmanifest', contenido: `${JSON.stringify(manifest, null, 2)}\n` },
+  ]
 }
 
 /** Para el build: todas las páginas con su archivo de salida, 404 incluida. */

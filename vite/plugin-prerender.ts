@@ -7,7 +7,7 @@
  * - build:   al cerrar el bundle del cliente escribe un HTML por ruta en `dist/`
  *            (`index.html`, `aviso-legal.html`, …, `404.html`), falla si alguno lleva `<script>`
  *            (salvo el JSON-LD de la portada, que no se ejecuta) y lista en la consola cada HTML
- *            generado con su tamaño.
+ *            generado con su tamaño. También escribe robots.txt, sitemap.xml y manifest.webmanifest.
  * - dev:     responde a las navegaciones con la ruta renderizada al momento (404 si no existe).
  * - preview: imita a Cloudflare Pages: URL limpia → `.html`, y lo que no existe → `404.html`.
  */
@@ -29,10 +29,17 @@ interface PaginaRenderizada {
 interface ModuloRender {
   renderizarUrl(url: string): PaginaRenderizada
   paginasEstaticas(): { archivo: string; pagina: PaginaRenderizada }[]
+  archivosSeo(): { archivo: string; contenido: string }[]
 }
 
 const MODULO_RENDER = 'src/renderizar.tsx'
 const PLANTILLA = 'index.html'
+/** Archivos que genera `archivosSeo()`, con su tipo, para servirlos también en desarrollo. */
+const TIPOS_SEO: Record<string, string> = {
+  '/robots.txt': 'text/plain; charset=utf-8',
+  '/sitemap.xml': 'application/xml; charset=utf-8',
+  '/manifest.webmanifest': 'application/manifest+json; charset=utf-8',
+}
 
 /** Inserta una página renderizada en la plantilla. */
 function componerHtml(plantilla: string, pagina: PaginaRenderizada): string {
@@ -87,6 +94,17 @@ export function prerender(): Plugin[] {
 
         server.middlewares.use(async (req, res, next) => {
           const ruta = rutaDeLaPeticion(req)
+          if (Object.hasOwn(TIPOS_SEO, ruta)) {
+            try {
+              const modulo = (await server.ssrLoadModule(`/${MODULO_RENDER}`)) as ModuloRender
+              const archivo = modulo.archivosSeo().find((a) => `/${a.archivo}` === ruta)
+              if (!archivo) return next()
+              res.setHeader('Content-Type', TIPOS_SEO[ruta])
+              return res.end(archivo.contenido)
+            } catch (error) {
+              return next(error)
+            }
+          }
           const esNavegacion =
             (req.method === 'GET' || req.method === 'HEAD') &&
             (req.headers.accept ?? '').includes('text/html') &&
@@ -177,6 +195,11 @@ export function prerender(): Plugin[] {
           )
         }
         config.logger.info(`\n✓ prerender: ${informe.length} páginas HTML sin JavaScript\n${informe.join('\n')}`)
+
+        // robots.txt, sitemap.xml y manifest.webmanifest, generados a partir de SITIO_URL.
+        const seo = modulo.archivosSeo()
+        for (const { archivo, contenido } of seo) await fs.writeFile(path.join(salida, archivo), contenido, 'utf8')
+        config.logger.info(`✓ seo: ${seo.map((a) => a.archivo).join(', ')}`)
       },
     },
   ]
