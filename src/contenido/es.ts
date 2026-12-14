@@ -21,6 +21,14 @@ const filasTitular = (etiqueta: string): FilaDatos[] => [
 
 const ACTUALIZADO = 'Última actualización: diciembre de 2026'
 
+/*
+ * Ojo: los textos legales llevan caracteres invisibles a propósito.
+ * - Guiones blandos (U+00AD) en las palabras más largas (consenti·miento, precon·trac·tuales,
+ *   responsa·bili·dades, transfe·rencias, interna·cionales, Recla·maciones, almace·namiento): con la
+ *   letra al 200 % en 320 px no caben enteras y así se parten por la sílaba, con guion.
+ * - «UE‑EE. UU.» lleva un guion que no separa (U+2011) y un espacio que no separa (U+00A0).
+ */
+
 export const es: Contenido = {
   idioma: 'es',
   nombre: { pila: 'Helena', apellido: 'Serratosa', completo: 'Helena Serratosa' },
@@ -331,10 +339,10 @@ export const es: Contenido = {
               tipo: 'lista',
               elementos: [
                 [
-                  'Tu consentimiento, que das al escribir por iniciativa propia (art. 6.1.a del RGPD). Puedes retirarlo cuando quieras, sin que afecte a lo tratado antes.',
+                  'Tu consenti­miento, que das al escribir por iniciativa propia (art. 6.1.a del RGPD). Puedes retirarlo cuando quieras, sin que afecte a lo tratado antes.',
                 ],
                 [
-                  'La aplicación de medidas precontractuales a petición tuya, como preparar un presupuesto, y, si hay encargo, la ejecución del contrato (art. 6.1.b del RGPD).',
+                  'La aplicación de medidas precon­trac­tuales a petición tuya, como preparar un presupuesto, y, si hay encargo, la ejecución del contrato (art. 6.1.b del RGPD).',
                 ],
                 ['El cumplimiento de obligaciones legales, como las fiscales, si hay facturación (art. 6.1.c del RGPD).'],
               ],
@@ -348,7 +356,7 @@ export const es: Contenido = {
             {
               tipo: 'parrafo',
               texto: [
-                'Los datos se conservan mientras dure la conversación o la relación profesional. Después se guardan bloqueados durante los plazos que marca la ley para atender posibles responsabilidades, como los fiscales, y pasados esos plazos se eliminan. Si la conversación no llega a ningún encargo, el correo se borra cuando deja de ser necesario.',
+                'Los datos se conservan mientras dure la conversación o la relación profesional. Después se guardan bloqueados durante los plazos que marca la ley para atender posibles responsa­bili­dades, como los fiscales, y pasados esos plazos se eliminan. Si la conversación no llega a ningún encargo, el correo se borra cuando deja de ser necesario.',
               ],
             },
           ],
@@ -367,7 +375,7 @@ export const es: Contenido = {
         },
         {
           id: 'proveedores',
-          titulo: 'Proveedores y transferencias internacionales',
+          titulo: 'Proveedores y transfe­rencias interna­cionales',
           bloques: [
             {
               tipo: 'parrafo',
@@ -385,7 +393,7 @@ export const es: Contenido = {
             {
               tipo: 'parrafo',
               texto: [
-                'Los dos pueden tratar datos fuera del Espacio Económico Europeo, sobre todo en Estados Unidos. Esas transferencias se amparan en el Marco de Privacidad de Datos UE‑EE. UU., al que ambos están adheridos, y en las cláusulas contractuales tipo aprobadas por la Comisión Europea.',
+                'Los dos pueden tratar datos fuera del Espacio Económico Europeo, sobre todo en Estados Unidos. Esas transfe­rencias se amparan en el Marco de Privacidad de Datos UE‑EE. UU., al que ambos están adheridos, y en las cláusulas contractuales tipo aprobadas por la Comisión Europea.',
               ],
             },
           ],
@@ -418,7 +426,7 @@ export const es: Contenido = {
         },
         {
           id: 'reclamaciones',
-          titulo: 'Reclamaciones',
+          titulo: 'Recla­maciones',
           bloques: [
             {
               tipo: 'parrafo',
@@ -460,7 +468,7 @@ export const es: Contenido = {
             {
               tipo: 'parrafo',
               texto: [
-                'Esta web no instala cookies propias ni de terceros. Tampoco usa herramientas de analítica, publicidad ni seguimiento, ni guarda nada en tu navegador por otros medios, como el almacenamiento local.',
+                'Esta web no instala cookies propias ni de terceros. Tampoco usa herramientas de analítica, publicidad ni seguimiento, ni guarda nada en tu navegador por otros medios, como el almace­namiento local.',
               ],
             },
             {
@@ -488,7 +496,7 @@ export const es: Contenido = {
             {
               tipo: 'parrafo',
               texto: [
-                'Si algún día la web empieza a usar cookies o tecnologías parecidas, se actualizará esta política y se pedirá tu consentimiento antes de instalarlas.',
+                'Si algún día la web empieza a usar cookies o tecnologías parecidas, se actualizará esta política y se pedirá tu consenti­miento antes de instalarlas.',
               ],
             },
             { tipo: 'parrafo', texto: ['Para cualquier duda, escribe a ', correo, '.'] },
