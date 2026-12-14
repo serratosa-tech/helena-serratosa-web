@@ -84,9 +84,14 @@ interface OpcionesCabeza {
   /** Valor de `<meta name="robots">`; sin él, la página es indexable. */
   robots?: string
   datosEstructurados?: boolean
+  /** Precarga también la Poppins 400 (páginas de texto largo). */
+  precargar400?: boolean
 }
 
-function cabeza(meta: Metadatos, { url, robots, datosEstructurados = false }: OpcionesCabeza): string {
+function cabeza(
+  meta: Metadatos,
+  { url, robots, datosEstructurados = false, precargar400 = false }: OpcionesCabeza,
+): string {
   const compartir =
     url === undefined
       ? []
@@ -110,8 +115,12 @@ function cabeza(meta: Metadatos, { url, robots, datosEstructurados = false }: Op
     `<meta name="description" content="${escapar(meta.descripcion)}" />`,
     robots ? `<meta name="robots" content="${robots}" />` : null,
     ...compartir,
-    // Solo se precarga la Poppins 500, la del H1 de la portada.
+    // Se precarga la Poppins 500 (la del H1). En las legales, casi todo es texto a 400: si esa
+    // fuente llega tarde, un párrafo pierde una línea y lo de debajo sube (CLS de hasta 0,005).
     '<link rel="preload" href="/fonts/poppins-500-latin.woff2" as="font" type="font/woff2" crossorigin />',
+    precargar400
+      ? '<link rel="preload" href="/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin />'
+      : null,
     '<link rel="icon" href="/favicon.ico" sizes="32x32" />',
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
@@ -149,7 +158,7 @@ function pagina(id: IdPagina): DefinicionPagina {
         cuerpo: <Legal pagina={legal} comun={contenido.comun} />,
         estado: 200,
         // Las legales no aparecen en buscadores, pero sus enlaces sí se siguen.
-        opciones: { url, robots: 'noindex, follow' },
+        opciones: { url, robots: 'noindex, follow', precargar400: true },
       }
     }
     case 'noEncontrada':

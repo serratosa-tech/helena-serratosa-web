@@ -38,12 +38,15 @@ describe('renderizar', () => {
       )
     })
 
-    it('enlaza el favicon y precarga solo la Poppins 500', () => {
+    it('enlaza el favicon y precarga la Poppins 500 (y la 400 solo en las legales)', () => {
       expect(pagina.cabeza).toContain('href="/favicon.svg"')
       expect(pagina.cabeza).toContain('href="/favicon.ico"')
       expect(pagina.cabeza).toContain('href="/apple-touch-icon.png"')
-      expect(pagina.cabeza.match(/rel="preload"/g)).toHaveLength(1)
-      expect(pagina.cabeza).toContain('poppins-500-latin.woff2')
+      const precargas = [...pagina.cabeza.matchAll(/<link rel="preload" href="\/fonts\/([^"]+)"/g)].map((m) => m[1])
+      const legal = ['aviso-legal.html', 'privacidad.html', 'cookies.html'].includes(archivo)
+      expect(precargas).toEqual(
+        legal ? ['poppins-500-latin.woff2', 'poppins-400-latin.woff2'] : ['poppins-500-latin.woff2'],
+      )
     })
   })
 
