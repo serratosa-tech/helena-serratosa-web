@@ -13,12 +13,43 @@ export interface Metadatos {
   descripcion: string
 }
 
+/** Enlace dentro de un texto legal (`mailto:` o una web externa, que se abre en otra pestaña). */
+export interface EnlaceEnTexto {
+  texto: string
+  url: string
+  externo?: boolean
+}
+
+/** Texto con enlaces intercalados: los trozos de texto y los enlaces van en orden. */
+export type TextoRico = (string | EnlaceEnTexto)[]
+
+/** Fila de una tabla de datos (por ejemplo, los del titular). */
+export interface FilaDatos {
+  etiqueta: string
+  valor: string | EnlaceEnTexto
+}
+
+export type BloqueLegal =
+  | { tipo: 'parrafo'; texto: TextoRico }
+  | { tipo: 'lista'; elementos: TextoRico[] }
+  | { tipo: 'datos'; filas: FilaDatos[] }
+
+export interface ApartadoLegal {
+  /** Ancla del apartado (`id` del H2). */
+  id: string
+  titulo: string
+  bloques: BloqueLegal[]
+}
+
 export interface PaginaLegal {
   meta: Metadatos
   titulo: string
   /** Texto corto del enlace en el pie. */
   enlace: string
-  pendiente: string
+  /** «Última actualización: …», bajo el H1. */
+  actualizado: string
+  introduccion?: TextoRico
+  apartados: ApartadoLegal[]
 }
 
 /** Clave del icono de un servicio: el componente la traduce a un icono de lucide. */

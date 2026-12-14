@@ -54,7 +54,7 @@ function pagina(id: IdPagina): { meta: Metadatos; cuerpo: ReactElement; estado: 
     case 'privacidad':
     case 'cookies': {
       const legal = contenido.legales[id]
-      return { meta: legal.meta, cuerpo: <Legal pagina={legal} />, estado: 200 }
+      return { meta: legal.meta, cuerpo: <Legal pagina={legal} comun={contenido.comun} />, estado: 200 }
     }
     case 'noEncontrada':
       return { meta: contenido.noEncontrada.meta, cuerpo: <NoEncontrada contenido={contenido} />, estado: 404 }
