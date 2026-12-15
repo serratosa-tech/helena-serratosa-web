@@ -6,7 +6,8 @@
  *
  * - build:   al cerrar el bundle del cliente escribe un HTML por ruta en `dist/`
  *            (`index.html`, `aviso-legal.html`, …, `404.html`), falla si alguno lleva `<script>`
- *            y lista en la consola cada HTML generado con su tamaño.
+ *            (salvo el JSON-LD de la portada, que no se ejecuta) y lista en la consola cada HTML
+ *            generado con su tamaño. También escribe robots.txt, sitemap.xml y manifest.webmanifest.
  * - dev:     responde a las navegaciones con la ruta renderizada al momento (404 si no existe).
  * - preview: imita a Cloudflare Pages: URL limpia → `.html`, y lo que no existe → `404.html`.
  */
@@ -28,10 +29,17 @@ interface PaginaRenderizada {
 interface ModuloRender {
   renderizarUrl(url: string): PaginaRenderizada
   paginasEstaticas(): { archivo: string; pagina: PaginaRenderizada }[]
+  archivosSeo(): { archivo: string; contenido: string }[]
 }
 
 const MODULO_RENDER = 'src/renderizar.tsx'
 const PLANTILLA = 'index.html'
+/** Archivos que genera `archivosSeo()`, con su tipo, para servirlos también en desarrollo. */
+const TIPOS_SEO: Record<string, string> = {
+  '/robots.txt': 'text/plain; charset=utf-8',
+  '/sitemap.xml': 'application/xml; charset=utf-8',
+  '/manifest.webmanifest': 'application/manifest+json; charset=utf-8',
+}
 
 /** Inserta una página renderizada en la plantilla. */
 function componerHtml(plantilla: string, pagina: PaginaRenderizada): string {
@@ -43,6 +51,16 @@ function componerHtml(plantilla: string, pagina: PaginaRenderizada): string {
     throw new Error('La plantilla conserva marcadores sin sustituir.')
   }
   return resultado
+}
+
+/**
+ * El único `<script>` permitido es el JSON-LD de la portada (`type="application/ld+json"`): un
+ * bloque de datos que el navegador no ejecuta. Cualquier otro rompe el build.
+ */
+function scriptsPermitidos(archivo: string, html: string): boolean {
+  const scripts = html.match(/<script\b[^>]*>/gi) ?? []
+  if (scripts.length === 0) return true
+  return archivo === 'index.html' && scripts.length === 1 && scripts[0] === '<script type="application/ld+json">'
 }
 
 function rutaDeLaPeticion(req: IncomingMessage & { originalUrl?: string }): string {
@@ -76,6 +94,17 @@ export function prerender(): Plugin[] {
 
         server.middlewares.use(async (req, res, next) => {
           const ruta = rutaDeLaPeticion(req)
+          if (Object.hasOwn(TIPOS_SEO, ruta)) {
+            try {
+              const modulo = (await server.ssrLoadModule(`/${MODULO_RENDER}`)) as ModuloRender
+              const archivo = modulo.archivosSeo().find((a) => `/${a.archivo}` === ruta)
+              if (!archivo) return next()
+              res.setHeader('Content-Type', TIPOS_SEO[ruta])
+              return res.end(archivo.contenido)
+            } catch (error) {
+              return next(error)
+            }
+          }
           const esNavegacion =
             (req.method === 'GET' || req.method === 'HEAD') &&
             (req.headers.accept ?? '').includes('text/html') &&
@@ -155,7 +184,9 @@ export function prerender(): Plugin[] {
         const informe: string[] = []
         for (const { archivo, pagina } of modulo.paginasEstaticas()) {
           const html = componerHtml(plantilla, pagina)
-          if (/<script\b/i.test(html)) throw new Error(`${archivo} contiene <script>: la web no debe enviar JavaScript.`)
+          if (!scriptsPermitidos(archivo, html)) {
+            throw new Error(`${archivo} contiene <script>: la web no debe enviar JavaScript.`)
+          }
           await fs.writeFile(path.join(salida, archivo), html, 'utf8')
           const kb = (bytes: number) => `${(bytes / 1000).toFixed(2)} kB`
           const destino = path.relative(config.root, path.join(salida, archivo)).replaceAll('\\', '/')
@@ -164,6 +195,11 @@ export function prerender(): Plugin[] {
           )
         }
         config.logger.info(`\n✓ prerender: ${informe.length} páginas HTML sin JavaScript\n${informe.join('\n')}`)
+
+        // robots.txt, sitemap.xml y manifest.webmanifest, generados a partir de SITIO_URL.
+        const seo = modulo.archivosSeo()
+        for (const { archivo, contenido } of seo) await fs.writeFile(path.join(salida, archivo), contenido, 'utf8')
+        config.logger.info(`✓ seo: ${seo.map((a) => a.archivo).join(', ')}`)
       },
     },
   ]

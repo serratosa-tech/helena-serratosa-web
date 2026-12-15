@@ -1,7 +1,33 @@
-import type { Contenido } from './tipos.ts'
+import type { Contenido, EnlaceEnTexto, FilaDatos } from './tipos.ts'
 
 /** Correo de contacto: única fuente (texto visible y `mailto:`). Cambiará al del dominio. */
 const CORREO = 'serratosah@gmail.com'
+const correo: EnlaceEnTexto = { texto: CORREO, url: `mailto:${CORREO}` }
+
+/** Datos de la titular (LSSI-CE, art. 10): los comparten el aviso legal y la privacidad. */
+const TITULAR = {
+  nombre: 'Helena Serratosa Francás, autónoma',
+  nif: '47851880N',
+  domicilio: 'C/ Pare Roca, 1, 17800 Olot (Girona), España',
+  actividad: 'Desarrollo de aplicaciones web',
+}
+const filasTitular = (etiqueta: string): FilaDatos[] => [
+  { etiqueta, valor: TITULAR.nombre },
+  { etiqueta: 'NIF', valor: TITULAR.nif },
+  { etiqueta: 'Domicilio', valor: TITULAR.domicilio },
+  { etiqueta: 'Correo', valor: correo },
+  { etiqueta: 'Actividad', valor: TITULAR.actividad },
+]
+
+const ACTUALIZADO = 'Última actualización: diciembre de 2026'
+
+/*
+ * Ojo: los textos legales llevan caracteres invisibles a propósito.
+ * - Guiones blandos (U+00AD) en las palabras más largas (consenti·miento, precon·trac·tuales,
+ *   responsa·bili·dades, transfe·rencias, interna·cionales, Recla·maciones, almace·namiento): con la
+ *   letra al 200 % en 320 px no caben enteras y así se parten por la sílaba, con guion.
+ * - «UE‑EE. UU.» lleva un guion que no separa (U+2011) y un espacio que no separa (U+00A0).
+ */
 
 export const es: Contenido = {
   idioma: 'es',
@@ -53,7 +79,6 @@ export const es: Contenido = {
     },
   ],
   proyectos: {
-    etiquetaPropio: 'Proyecto propio · negocio ficticio',
     enDesarrollo: 'En desarrollo',
     etiquetaTecnologias: 'Tecnologías',
     verWeb: 'Ver web',
@@ -145,12 +170,22 @@ export const es: Contenido = {
     meta: {
       titulo: 'Helena Serratosa · Apps web a medida para pymes',
       descripcion:
-        'Desarrolladora de apps web a medida para pymes: sistemas de reservas, paneles de gestión y webs rápidas. Desde Olot (Girona), en remoto.',
+        'Desarrolladora full stack en remoto: sistemas de reservas, paneles de gestión y webs rápidas para pymes, con React, TypeScript y Supabase.',
     },
     antetitulo: 'Desarrolladora full stack · En remoto',
     titulo: { antes: 'Apps web a medida para', destacado: 'pymes' },
     servicios: ['Reservas', 'Paneles de gestión', 'Webs rápidas'],
     boton: 'Hablemos',
+  },
+  seo: {
+    nombreSitio: 'Helena Serratosa',
+    nombreCorto: 'Helena S.',
+    puesto: 'Desarrolladora full stack',
+    altImagen: 'Helena Serratosa. Apps web a medida para pymes, junto a un pollito azul marino con gafas que trabaja con un portátil.',
+    localidad: 'Olot',
+    region: 'Girona',
+    pais: 'ES',
+    idiomas: ['es', 'ca'],
   },
   legales: {
     avisoLegal: {
@@ -160,7 +195,87 @@ export const es: Contenido = {
       },
       titulo: 'Aviso legal',
       enlace: 'Aviso legal',
-      pendiente: 'Contenido pendiente.',
+      actualizado: ACTUALIZADO,
+      introduccion: [
+        'En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), estos son los datos de la titular de esta web.',
+      ],
+      apartados: [
+        { id: 'titular', titulo: 'Datos de la titular', bloques: [{ tipo: 'datos', filas: filasTitular('Titular') }] },
+        {
+          id: 'condiciones',
+          titulo: 'Condiciones de uso',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Esta web presenta los servicios profesionales de Helena Serratosa y sirve como medio de contacto. Acceder a ella es gratuito y no exige registro.',
+              ],
+            },
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Quien la visita se compromete a usar sus contenidos de forma adecuada, conforme a la ley, a la buena fe y a este aviso legal, y a no utilizarlos para actividades ilícitas ni para dañar la web o a terceros.',
+              ],
+            },
+            {
+              tipo: 'parrafo',
+              texto: [
+                'La titular puede modificar en cualquier momento los contenidos de la web y este aviso legal. La versión vigente es la publicada en esta página.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'propiedad',
+          titulo: 'Propiedad intelectual e industrial',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Los textos, el diseño, las imágenes propias y el código de esta web pertenecen a Helena Serratosa o se usan con licencia. No se permite reproducirlos, distribuirlos ni transformarlos sin su autorización previa por escrito, salvo para uso personal y privado.',
+              ],
+            },
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Los proyectos de demostración (Basalto, Lumbra Pilates y Obaga) son negocios ficticios creados para enseñar el trabajo de la titular. Sus nombres, logotipos, marcas y capturas no representan a ninguna empresa real.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'enlaces',
+          titulo: 'Enlaces externos',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'La web incluye enlaces a sitios de terceros, como LinkedIn, GitHub o las webs de demostración. Se ofrecen solo como información: la titular no controla esos sitios ni responde de sus contenidos, de su disponibilidad ni de sus políticas de privacidad.',
+              ],
+            },
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Si la titular tiene conocimiento efectivo de que un sitio enlazado contiene información ilícita, retirará el enlace con diligencia. Puedes avisar escribiendo a ',
+                correo,
+                '.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'legislacion',
+          titulo: 'Legislación aplicable',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Este aviso legal se rige por la legislación española. Cualquier controversia se someterá a los juzgados y tribunales que correspondan según la ley; si quien la plantea es una persona consumidora, a los de su domicilio.',
+              ],
+            },
+          ],
+        },
+      ],
     },
     privacidad: {
       meta: {
@@ -169,7 +284,161 @@ export const es: Contenido = {
       },
       titulo: 'Política de privacidad',
       enlace: 'Privacidad',
-      pendiente: 'Contenido pendiente.',
+      actualizado: ACTUALIZADO,
+      introduccion: [
+        'Esta política explica cómo se tratan los datos personales que llegan a través de esta web, conforme al Reglamento (UE) 2016/679 (RGPD) y a la Ley Orgánica 3/2018 de protección de datos (LOPDGDD).',
+      ],
+      apartados: [
+        {
+          id: 'responsable',
+          titulo: 'Responsable del tratamiento',
+          bloques: [{ tipo: 'datos', filas: filasTitular('Responsable') }],
+        },
+        {
+          id: 'datos',
+          titulo: 'Qué datos se tratan',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'La web no tiene formularios, no pide registrarse y no usa cookies ni analítica. Solo se tratan los datos que tú decides enviar al escribir al correo de contacto: normalmente tu nombre, tu dirección de correo y lo que cuentes en el mensaje.',
+              ],
+            },
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Te pido que no envíes datos especialmente protegidos, como los de salud, ni datos de otras personas sin su permiso.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'finalidad',
+          titulo: 'Para qué se usan',
+          bloques: [
+            {
+              tipo: 'lista',
+              elementos: [
+                ['Responder a tu consulta o a tu solicitud de presupuesto.'],
+                ['Si se acuerda un encargo, gestionar la relación profesional: comunicación, presupuestos y facturación.'],
+              ],
+            },
+            {
+              tipo: 'parrafo',
+              texto: [
+                'No se toman decisiones automatizadas, no se elaboran perfiles y los datos no se usan para enviar publicidad.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'base-legal',
+          titulo: 'Base legal',
+          bloques: [
+            {
+              tipo: 'lista',
+              elementos: [
+                [
+                  'Tu consenti­miento, que das al escribir por iniciativa propia (art. 6.1.a del RGPD). Puedes retirarlo cuando quieras, sin que afecte a lo tratado antes.',
+                ],
+                [
+                  'La aplicación de medidas precon­trac­tuales a petición tuya, como preparar un presupuesto, y, si hay encargo, la ejecución del contrato (art. 6.1.b del RGPD).',
+                ],
+                ['El cumplimiento de obligaciones legales, como las fiscales, si hay facturación (art. 6.1.c del RGPD).'],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'conservacion',
+          titulo: 'Cuánto tiempo se conservan',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Los datos se conservan mientras dure la conversación o la relación profesional. Después se guardan bloqueados durante los plazos que marca la ley para atender posibles responsa­bili­dades, como los fiscales, y pasados esos plazos se eliminan. Si la conversación no llega a ningún encargo, el correo se borra cuando deja de ser necesario.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'destinatarios',
+          titulo: 'Destinatarios',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Los datos no se ceden a terceros, salvo obligación legal; por ejemplo, a la Agencia Tributaria o a jueces y tribunales.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'proveedores',
+          titulo: 'Proveedores y transfe­rencias interna­cionales',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: ['La web y el correo funcionan con dos proveedores que actúan como encargados del tratamiento:'],
+            },
+            {
+              tipo: 'lista',
+              elementos: [
+                [
+                  'Cloudflare aloja la web (Cloudflare Pages). Al visitarla, puede tratar datos técnicos de la conexión, como la dirección IP, para servirla y protegerla frente a ataques. Esta web no recibe esos datos ni los usa para analítica.',
+                ],
+                ['Google presta el servicio de correo (Gmail) con el que se reciben y responden los mensajes.'],
+              ],
+            },
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Los dos pueden tratar datos fuera del Espacio Económico Europeo, sobre todo en Estados Unidos. Esas transfe­rencias se amparan en el Marco de Privacidad de Datos UE‑EE. UU., al que ambos están adheridos, y en las cláusulas contractuales tipo aprobadas por la Comisión Europea.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'derechos',
+          titulo: 'Tus derechos',
+          bloques: [
+            { tipo: 'parrafo', texto: ['Puedes ejercer en cualquier momento estos derechos sobre tus datos:'] },
+            {
+              tipo: 'lista',
+              elementos: [
+                ['Acceso: saber qué datos tuyos se tratan.'],
+                ['Rectificación: corregir los que sean inexactos.'],
+                ['Supresión: pedir que se borren.'],
+                ['Oposición: oponerte a que se traten.'],
+                ['Limitación: pedir que solo se conserven, sin tratarlos, en los casos que prevé la ley.'],
+                ['Portabilidad: recibirlos en un formato de uso común.'],
+              ],
+            },
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Para ejercerlos, escribe a ',
+                correo,
+                ' e indica qué derecho quieres ejercer. Si hay dudas sobre tu identidad, se te podrá pedir que la acredites. Recibirás respuesta en un plazo máximo de un mes.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'reclamaciones',
+          titulo: 'Recla­maciones',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Si crees que tus datos no se han tratado bien, puedes presentar una reclamación ante la Agencia Española de Protección de Datos (',
+                { texto: 'www.aepd.es', url: 'https://www.aepd.es', externo: true },
+                ').',
+              ],
+            },
+          ],
+        },
+      ],
     },
     cookies: {
       meta: {
@@ -178,7 +447,62 @@ export const es: Contenido = {
       },
       titulo: 'Política de cookies',
       enlace: 'Cookies',
-      pendiente: 'Contenido pendiente.',
+      actualizado: ACTUALIZADO,
+      apartados: [
+        {
+          id: 'que-son',
+          titulo: 'Qué son las cookies',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Las cookies son pequeños archivos que una web guarda en tu navegador para recordar información entre visitas, como una sesión iniciada o tus preferencias, o para medir cómo se usa.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'esta-web',
+          titulo: 'Esta web no usa cookies',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Esta web no instala cookies propias ni de terceros. Tampoco usa herramientas de analítica, publicidad ni seguimiento, ni guarda nada en tu navegador por otros medios, como el almace­namiento local.',
+              ],
+            },
+            {
+              tipo: 'parrafo',
+              texto: ['Por eso no verás ningún aviso de cookies: no hay nada que aceptar ni rechazar.'],
+            },
+          ],
+        },
+        {
+          id: 'otras-webs',
+          titulo: 'Enlaces a otras webs',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Si sigues un enlace a otra web, como LinkedIn, GitHub o las webs de demostración, esa web puede usar sus propias cookies. Consulta su política de cookies.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'cambios',
+          titulo: 'Cambios en esta política',
+          bloques: [
+            {
+              tipo: 'parrafo',
+              texto: [
+                'Si algún día la web empieza a usar cookies o tecnologías parecidas, se actualizará esta política y se pedirá tu consenti­miento antes de instalarlas.',
+              ],
+            },
+            { tipo: 'parrafo', texto: ['Para cualquier duda, escribe a ', correo, '.'] },
+          ],
+        },
+      ],
     },
   },
   noEncontrada: {
